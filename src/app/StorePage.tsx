@@ -92,19 +92,6 @@ export function StorePage() {
     localStorage.setItem('niv_wishlist', JSON.stringify(wishlist));
   }, [wishlist]);
 
-  // Support Keyboard Esc key to close overlay modals or return list
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (compareModalOpen) setCompareModalOpen(false);
-        else if (isCartOpen) setIsCartOpen(false);
-        else if (viewState === 'detail') setViewState('grid');
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [compareModalOpen, isCartOpen, viewState]);
-
   // Track product clicks to establish "Recently Viewed"
   const handleProductClick = (prod: Product) => {
     setSelectedProduct(prod);
@@ -207,6 +194,43 @@ export function StorePage() {
   const [cardCvv, setCardCvv] = useState('123');
   const [isPaying, setIsPaying] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
+
+  const handleCloseCart = () => {
+    if (showAddressForm && !isAddressSaved) {
+      if (!window.confirm("You have unsaved billing changes. Are you sure you want to discard them?")) {
+        return;
+      }
+    }
+    setIsCartOpen(false);
+  };
+
+  const handleCloseRazorpay = () => {
+    if (!paymentSuccess && isPaying) {
+      if (!window.confirm("Payment is in progress. Are you sure you want to cancel?")) {
+        return;
+      }
+    }
+    setIsRazorpayOpen(false);
+  };
+
+  // Support Keyboard Esc key to close overlay modals or return list
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (isRazorpayOpen) {
+          handleCloseRazorpay();
+        } else if (compareModalOpen) {
+          setCompareModalOpen(false);
+        } else if (isCartOpen) {
+          handleCloseCart();
+        } else if (viewState === 'detail') {
+          setViewState('grid');
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [compareModalOpen, isCartOpen, viewState, isRazorpayOpen, isPaying, paymentSuccess, showAddressForm, isAddressSaved]);
 
   const initiatePayment = () => {
     if (!isAddressSaved) {
@@ -1324,8 +1348,8 @@ export function StorePage() {
             
             {/* Clear Button */}
             <button 
-              onClick={() => setIsCartOpen(false)}
-              className="absolute top-6 right-6 text-nivarra-text-secondary hover:text-nivarra-text-primary text-xl font-bold cursor-pointer border-none bg-transparent hover:scale-110 transition-transform"
+              onClick={handleCloseCart}
+              className="absolute top-6 right-6 text-nivarra-text-secondary hover:text-nivarra-text-primary p-1.5 rounded-lg hover:bg-nivarra-base focus:outline-none focus:ring-1 focus:ring-[#C4789E] font-bold cursor-pointer border-none bg-transparent hover:scale-110 transition-transform"
               title="Close cart"
             >
               <X size={20} />
@@ -1803,10 +1827,11 @@ export function StorePage() {
                 </div>
               </div>
               <button 
-                onClick={() => setIsRazorpayOpen(false)}
-                className="text-gray-400 hover:text-white text-lg font-bold border-none bg-transparent cursor-pointer"
+                onClick={handleCloseRazorpay}
+                className="text-gray-400 hover:text-white hover:bg-slate-800 p-1.5 rounded-lg transition-all focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer border-none bg-transparent"
+                title="Cancel and close payment gateway"
               >
-                &times;
+                <X size={16} />
               </button>
             </div>
 

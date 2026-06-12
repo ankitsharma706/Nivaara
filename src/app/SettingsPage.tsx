@@ -10,7 +10,7 @@ import { dbStore } from '../lib/dbStore';
 import { 
   Palette, Globe, User, ShieldCheck, Check, Save, RefreshCw, 
   Smartphone, Bell, HeartHandshake, EyeOff, CreditCard, 
-  Trash2, Moon, Sun, KeyRound, CheckCircle2
+  Trash2, Moon, Sun, KeyRound, CheckCircle2, ArrowLeft
 } from 'lucide-react';
 
 type SettingsSection = 
@@ -34,6 +34,24 @@ export default function SettingsPage() {
   const [displayName, setDisplayName] = useState(user.display_name);
   const [menopauseStage, setMenopauseStage] = useState(user.menopause_stage);
   const [dob, setDob] = useState(user.dob);
+
+  // Dedicated Health Information States
+  const [bloodGroup, setBloodGroup] = useState(user.blood_group || 'O+');
+  const [heightCm, setHeightCm] = useState(user.height_cm || 162);
+  const [weightKg, setWeightKg] = useState(user.weight_kg || 64);
+  const [emergencyContact, setEmergencyContact] = useState(user.emergency_contact || '');
+  const [primaryPhysician, setPrimaryPhysician] = useState(user.primary_physician || '');
+  const [currentMedications, setCurrentMedications] = useState(user.current_medications || '');
+  const [previousMedications, setPreviousMedications] = useState(user.previous_medications || '');
+  const [familyHistory, setFamilyHistory] = useState(user.family_history || '');
+  const [medicalNotes, setMedicalNotes] = useState(user.medical_notes_text || '');
+  
+  // Medical Conditions Checklist State
+  const [conditions, setConditions] = useState<string[]>(user.medical_conditions_list || ['Thyroid Disorders', 'Anxiety']);
+  const [customCondition, setCustomCondition] = useState(user.custom_medical_condition || '');
+  
+  // Allergies Checklist State
+  const [selectedAllergies, setSelectedAllergies] = useState<string[]>(user.allergies_list || ['Medication Allergies', 'Environmental Allergies']);
 
   // Notifications states
   const [whatsappAlert, setWhatsappAlert] = useState(true);
@@ -76,7 +94,19 @@ export default function SettingsPage() {
     dbStore.updateUser({
       display_name: displayName,
       menopause_stage: menopauseStage as any,
-      dob: dob
+      dob: dob,
+      blood_group: bloodGroup,
+      height_cm: Number(heightCm),
+      weight_kg: Number(weightKg),
+      emergency_contact: emergencyContact,
+      primary_physician: primaryPhysician,
+      current_medications: currentMedications,
+      previous_medications: previousMedications,
+      family_history: familyHistory,
+      medical_notes_text: medicalNotes,
+      medical_conditions_list: conditions,
+      custom_medical_condition: customCondition,
+      allergies_list: selectedAllergies
     });
 
     setSaveSuccess(true);
@@ -125,6 +155,18 @@ export default function SettingsPage() {
   return (
     <div id="settings-view-wrapper" className="space-y-8 w-full pb-12 animate-fade-in text-nivarra-text-primary">
       
+      {/* Page-level Back Navigation */}
+      <div className="flex justify-start">
+        <button 
+          onClick={() => navigate('/dashboard')}
+          className="flex items-center gap-1.5 text-xs font-bold text-nivarra-text-secondary hover:text-nivarra-rose transition-colors border border-nivarra-border px-3.5 py-1.5 rounded-full bg-nivarra-surface shadow-xs cursor-pointer tracking-wider"
+          title="Back to medical dashboard"
+        >
+          <ArrowLeft size={13} className="text-nivarra-text-secondary hover:text-nivarra-rose" />
+          <span>BACK TO DASHBOARD</span>
+        </button>
+      </div>
+
       {/* HEADER SECTION */}
       <div className="border-b border-nivarra-border dark:border-[#2C283A] pb-6">
         <span className="text-xs uppercase tracking-widest text-[#9B84C4] font-bold bg-[#9B84C4]/10 px-3 py-1 rounded-full text-[#9B84C4]">PREFERENCES</span>
@@ -221,6 +263,17 @@ export default function SettingsPage() {
             {/* PORTAL A: ACCOUNT */}
             {activeSection === 'account' && (
               <div id="sub-account" className="space-y-5 animate-slide-in">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById('settings-view-wrapper');
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase text-[#C4789E] hover:opacity-85 transition-opacity tracking-wider cursor-pointer bg-transparent border-none p-0 focus:outline-none"
+                  title="Back to settings categories"
+                >
+                  &larr; Back to Settings
+                </button>
                 <div className="border-b border-nivarra-border pb-3 flex items-center gap-2">
                   <User size={18} className="text-nivarra-rose" />
                   <h3 className="text-lg text-nivarra-text-primary font-bold">Profile Details</h3>
@@ -272,6 +325,223 @@ export default function SettingsPage() {
                       <option value="Post-Menopause">Post-Menopause (Stagnation, comfort maintenance)</option>
                     </select>
                   </div>
+
+                  {/* HEALTH & MEDICAL INFORMATION ENHANCEMENT */}
+                  <div className="pt-5 border-t border-nivarra-border/50 space-y-4">
+                    <div className="flex items-center gap-2 mb-1">
+                      <div className="w-1.5 h-4 bg-nivarra-rose rounded-full" />
+                      <h4 className="text-xs font-extrabold text-nivarra-text-primary uppercase tracking-widest">Health &amp; Medical information</h4>
+                    </div>
+
+                    {/* Medical Conditions Selector Checklist */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-bold text-nivarra-text-muted uppercase">Medical Conditions</label>
+                      <div className="grid grid-cols-2 gap-2.5 p-3.5 bg-nivarra-base/40 rounded-xl border border-nivarra-border/60">
+                        {[
+                          'Diabetes',
+                          'Thyroid Disorders',
+                          'PCOS',
+                          'Hypertension',
+                          'Osteoporosis',
+                          'Arthritis',
+                          'Anxiety',
+                          'Depression'
+                        ].map(cond => {
+                          const isChecked = conditions.includes(cond);
+                          return (
+                            <label key={cond} className="flex items-center gap-2 text-xs font-semibold text-nivarra-text-secondary cursor-pointer select-none py-0.5 hover:text-nivarra-text-primary">
+                              <input 
+                                id={`condition-checkbox-${cond}`}
+                                type="checkbox"
+                                checked={isChecked}
+                                onChange={(e) => {
+                                  if (e.target.checked) {
+                                    setConditions([...conditions, cond]);
+                                  } else {
+                                    setConditions(conditions.filter(c => c !== cond));
+                                  }
+                                }}
+                                className="w-4 h-4 accent-nivarra-rose rounded bg-nivarra-base border-nivarra-border cursor-pointer"
+                              />
+                              <span>{cond}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                      
+                      {/* Custom Entry ("Other") */}
+                      <div className="space-y-1 mt-2">
+                        <label className="text-[9px] font-bold text-nivarra-text-muted uppercase">Other Medical Concerns (Custom Entry)</label>
+                        <input 
+                          id="settings-custom-condition-input"
+                          type="text"
+                          value={customCondition}
+                          onChange={(e) => setCustomCondition(e.target.value)}
+                          placeholder="e.g. Migraines, PMDD..."
+                          className="w-full bg-nivarra-base border border-nivarra-border px-3.5 py-2 text-xs font-semibold text-nivarra-text-primary rounded-xl outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Allergies checklist */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-bold text-nivarra-text-muted uppercase">Allergies &amp; Sensitivities</label>
+                      <div className="grid grid-cols-2 gap-2.5 p-3.5 bg-nivarra-base/40 rounded-xl border border-nivarra-border/60">
+                        {[
+                          { id: 'Medication Allergies', label: 'Medication Allergies' },
+                          { id: 'Food Allergies', label: 'Food Allergies' },
+                          { id: 'Environmental Allergies', label: 'Environmental Allergies' },
+                          { id: 'Other Allergies', label: 'Other Allergies' }
+                        ].map(alg => {
+                          const isChecked = selectedAllergies.includes(alg.id);
+                          return (
+                            <label key={alg.id} className="flex items-center gap-2 text-xs font-semibold text-nivarra-text-secondary cursor-pointer select-none py-0.5 hover:text-nivarra-text-primary">
+                              <input 
+                                id={`allergy-checkbox-${alg.id}`}
+                                type="checkbox"
+                                checked={isChecked}
+                                onChange={(e) => {
+                                  if (e.target.checked) {
+                                    setSelectedAllergies([...selectedAllergies, alg.id]);
+                                  } else {
+                                    setSelectedAllergies(selectedAllergies.filter(a => a !== alg.id));
+                                  }
+                                }}
+                                className="w-4 h-4 accent-nivarra-rose rounded bg-nivarra-base border-nivarra-border cursor-pointer"
+                              />
+                              <span>{alg.label}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Additional Fields Row */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      {/* Blood Group */}
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-nivarra-text-muted uppercase">Blood Group</label>
+                        <select 
+                          id="settings-blood-group-select"
+                          value={bloodGroup}
+                          onChange={(e) => setBloodGroup(e.target.value)}
+                          className="w-full bg-nivarra-base border border-nivarra-border px-3 py-2.5 text-xs font-bold text-nivarra-text-primary rounded-xl outline-none"
+                        >
+                          {['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'].map(bg => (
+                            <option key={bg} value={bg}>{bg}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Height */}
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-nivarra-text-muted uppercase">Height (cm)</label>
+                        <input 
+                          id="settings-height-input"
+                          type="number"
+                          value={heightCm}
+                          onChange={(e) => setHeightCm(Number(e.target.value))}
+                          className="w-full bg-nivarra-base border border-nivarra-border px-3 py-2.5 text-xs font-bold text-nivarra-text-primary rounded-xl outline-none"
+                          min="30"
+                          max="250"
+                        />
+                      </div>
+
+                      {/* Weight */}
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-nivarra-text-muted uppercase">Weight (kg)</label>
+                        <input 
+                          id="settings-weight-input"
+                          type="number"
+                          value={weightKg}
+                          onChange={(e) => setWeightKg(Number(e.target.value))}
+                          className="w-full bg-nivarra-base border border-nivarra-border px-3 py-2.5 text-xs font-bold text-nivarra-text-primary rounded-xl outline-none"
+                          min="10"
+                          max="300"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Emergency Contact & Primary Physician */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-nivarra-text-muted uppercase">Emergency Contact</label>
+                        <input 
+                          id="settings-emergency-contact-input"
+                          type="text"
+                          value={emergencyContact}
+                          onChange={(e) => setEmergencyContact(e.target.value)}
+                          placeholder="Name & Contact number"
+                          className="w-full bg-nivarra-base border border-nivarra-border px-3.5 py-2.5 text-xs font-bold text-nivarra-text-primary rounded-xl outline-none"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-nivarra-text-muted uppercase">Primary Physician</label>
+                        <input 
+                          id="settings-physician-input"
+                          type="text"
+                          value={primaryPhysician}
+                          onChange={(e) => setPrimaryPhysician(e.target.value)}
+                          placeholder="Dr. Name & Contact info"
+                          className="w-full bg-nivarra-base border border-nivarra-border px-3.5 py-2.5 text-xs font-bold text-nivarra-text-primary rounded-xl outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Current Medications & Previous Medications */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-nivarra-text-muted uppercase">Current Medications</label>
+                        <textarea 
+                          id="settings-current-medications"
+                          rows={2}
+                          value={currentMedications}
+                          onChange={(e) => setCurrentMedications(e.target.value)}
+                          placeholder="e.g. Soy isoflavones, Calcium daily..."
+                          className="w-full bg-nivarra-base border border-nivarra-border px-3.5 py-2 text-xs font-semibold text-nivarra-text-primary rounded-xl outline-none"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-nivarra-text-muted uppercase">Previous Medications</label>
+                        <textarea 
+                          id="settings-previous-medications"
+                          rows={2}
+                          value={previousMedications}
+                          onChange={(e) => setPreviousMedications(e.target.value)}
+                          placeholder="Medications discontinued recently..."
+                          className="w-full bg-nivarra-base border border-nivarra-border px-3.5 py-2 text-xs font-semibold text-nivarra-text-primary rounded-xl outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Family History */}
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-bold text-nivarra-text-muted uppercase">Family History</label>
+                      <textarea 
+                        id="settings-family-history"
+                        rows={2}
+                        value={familyHistory}
+                        onChange={(e) => setFamilyHistory(e.target.value)}
+                        placeholder="e.g. Maternal history of early bone density decline..."
+                        className="w-full bg-nivarra-base border border-nivarra-border px-3.5 py-2 text-xs font-semibold text-nivarra-text-primary rounded-xl outline-none"
+                      />
+                    </div>
+
+                    {/* Medical Notes */}
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-bold text-nivarra-text-muted uppercase">Medical Notes</label>
+                      <textarea 
+                        id="settings-medical-notes"
+                        rows={2.5}
+                        value={medicalNotes}
+                        onChange={(e) => setMedicalNotes(e.target.value)}
+                        placeholder="Additional notes for report summaries..."
+                        className="w-full bg-nivarra-base border border-nivarra-border px-3.5 py-2 text-xs font-semibold text-nivarra-text-primary rounded-xl outline-none"
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 <div className="p-4 bg-nivarra-base border border-nivarra-border rounded-xl text-xs text-nivarra-text-secondary leading-relaxed">
@@ -300,6 +570,17 @@ export default function SettingsPage() {
             {/* PORTAL B: THEME SELECTION */}
             {activeSection === 'theme' && (
               <div id="sub-theme" className="space-y-5 animate-slide-in">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById('settings-view-wrapper');
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase text-[#C4789E] hover:opacity-85 transition-opacity tracking-wider cursor-pointer bg-transparent border-none p-0 focus:outline-none"
+                  title="Back to settings categories"
+                >
+                  &larr; Back to Settings
+                </button>
                 <div className="border-b border-nivarra-border dark:border-[#2C283A]/30 pb-3 flex items-center gap-2">
                   <Palette size={18} className="text-nivarra-rose" />
                   <h3 className="text-lg text-nivarra-text-primary font-bold">Theme &amp; Display Presets</h3>
@@ -385,6 +666,17 @@ export default function SettingsPage() {
             {/* PORTAL C: LANGUAGE */}
             {activeSection === 'language' && (
               <div id="sub-language" className="space-y-4 animate-slide-in">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById('settings-view-wrapper');
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase text-[#C4789E] hover:opacity-85 transition-opacity tracking-wider cursor-pointer bg-transparent border-none p-0 focus:outline-none"
+                  title="Back to settings categories"
+                >
+                  &larr; Back to Settings
+                </button>
                 <div className="border-b border-nivarra-border pb-3 flex items-center gap-2">
                   <Globe size={18} className="text-nivarra-rose" />
                   <h3 className="text-lg text-nivarra-text-primary font-bold">Language Preferences</h3>
@@ -447,6 +739,17 @@ export default function SettingsPage() {
             {/* PORTAL D: NOTIFICATIONS */}
             {activeSection === 'notifications' && (
               <div id="sub-notifications" className="space-y-4 animate-slide-in">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById('settings-view-wrapper');
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase text-[#C4789E] hover:opacity-85 transition-opacity tracking-wider cursor-pointer bg-transparent border-none p-0 focus:outline-none"
+                  title="Back to settings categories"
+                >
+                  &larr; Back to Settings
+                </button>
                 <div className="border-b border-nivarra-border pb-3 flex items-center gap-2">
                   <Bell size={18} className="text-nivarra-rose" />
                   <h3 className="text-lg text-nivarra-text-primary font-bold">Notification Preferences</h3>
@@ -503,6 +806,17 @@ export default function SettingsPage() {
             {/* PORTAL E: CAREGIVER SAFEGUARDS */}
             {activeSection === 'caregiver' && (
               <div id="sub-caregiver" className="space-y-4 animate-slide-in">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById('settings-view-wrapper');
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase text-[#C4789E] hover:opacity-85 transition-opacity tracking-wider cursor-pointer bg-transparent border-none p-0 focus:outline-none"
+                  title="Back to settings categories"
+                >
+                  &larr; Back to Settings
+                </button>
                 <div className="border-b border-nivarra-border dark:border-[#2C283A]/30 pb-3 flex items-center gap-2">
                   <HeartHandshake size={18} className="text-nivarra-rose" />
                   <h3 className="text-lg text-nivarra-text-primary font-bold">Caregiver Safeguards</h3>
@@ -576,6 +890,17 @@ export default function SettingsPage() {
             {/* PORTAL F: SECURITY & PRIVACY */}
             {activeSection === 'privacy' && (
               <div id="sub-privacy" className="space-y-5 animate-slide-in">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById('settings-view-wrapper');
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase text-[#C4789E] hover:opacity-85 transition-opacity tracking-wider cursor-pointer bg-transparent border-none p-0 focus:outline-none"
+                  title="Back to settings categories"
+                >
+                  &larr; Back to Settings
+                </button>
                 <div className="border-b border-nivarra-border pb-3 flex items-center gap-2">
                   <ShieldCheck size={18} className="text-nivarra-rose" />
                   <h3 className="text-lg text-nivarra-text-primary font-bold">Privacy &amp; Local Encryption</h3>
@@ -631,6 +956,17 @@ export default function SettingsPage() {
             {/* PORTAL G: SAVED CARDS */}
             {activeSection === 'saved_cards' && (
               <div id="sub-saved-cards" className="space-y-4 animate-slide-in">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById('settings-view-wrapper');
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase text-[#C4789E] hover:opacity-85 transition-opacity tracking-wider cursor-pointer bg-transparent border-none p-0 focus:outline-none"
+                  title="Back to settings categories"
+                >
+                  &larr; Back to Settings
+                </button>
                 <div className="border-b border-nivarra-border dark:border-[#2C283A]/30 pb-3 flex items-center gap-2">
                   <CreditCard size={18} className="text-nivarra-rose" />
                   <h3 className="text-lg text-nivarra-text-primary font-bold">Saved Credit Cards</h3>

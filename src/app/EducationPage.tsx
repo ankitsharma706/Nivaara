@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useThemeLanguage } from '../lib/ThemeLanguageContext';
 import { 
   BookOpen, ChevronRight, CheckSquare, Sparkles, 
-  HelpCircle, Printer, Calendar, Download, RefreshCw, Eye, ArrowLeft
+  HelpCircle, Printer, Calendar, Download, RefreshCw, Eye, ArrowLeft, X
 } from 'lucide-react';
 
 interface Article {
@@ -23,6 +23,17 @@ interface Article {
 export default function EducationPage() {
   const { t } = useThemeLanguage();
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
+
+  // Support Keyboard Esc key to close article detailed panel
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedArticle(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   // Doctor checklist preparation state
   const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
@@ -113,14 +124,25 @@ export default function EducationPage() {
             
             // INDIVIDUAL ARTICLE STUDY WORKSPACE
             <div className="bg-nivarra-surface rounded-2xl border border-nivarra-border/50 shadow-card p-6 md:p-8 space-y-6">
-              <button 
-                type="button"
-                onClick={() => setSelectedArticle(null)}
-                className="flex items-center gap-1.5 text-xs font-bold text-[#c4789e] hover:text-[#e8a0b4] transition-colors border border-nivarra-rose/20 hover:border-nivarra-rose/40 px-4 py-2 rounded-xl bg-nivarra-surface/85 shadow-xs cursor-pointer tracking-wider"
-              >
-                <ArrowLeft size={14} />
-                <span>BACK TO READING LIST</span>
-              </button>
+              {/* Back and Close Actions Header */}
+              <div className="flex items-center justify-between gap-4">
+                <button 
+                  type="button"
+                  onClick={() => setSelectedArticle(null)}
+                  className="flex items-center gap-1.5 text-xs font-bold text-[#c4789e] hover:text-[#e8a0b4] transition-colors border border-nivarra-rose/20 hover:border-nivarra-rose/40 px-4 py-2 rounded-xl bg-nivarra-surface/85 shadow-xs cursor-pointer tracking-wider"
+                >
+                  <ArrowLeft size={14} />
+                  <span>BACK TO READING LIST</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedArticle(null)}
+                  className="p-2 text-nivarra-text-secondary hover:text-nivarra-rose hover:bg-nivarra-rose/10 rounded-xl transition-all focus:outline-none focus:ring-1 focus:ring-[#C4789E] cursor-pointer border-none bg-transparent"
+                  title="Close article workspace"
+                >
+                  <X size={18} />
+                </button>
+              </div>
 
               <div className="space-y-4">
                 <span className="text-[9px] font-bold tracking-widest text-[#C4789E] uppercase block">

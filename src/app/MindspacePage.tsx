@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import { useThemeLanguage } from '../lib/ThemeLanguageContext';
 import { 
   Trash2, Play, StopCircle, ArrowRight, Video, Clapperboard, 
-  Volume2, Music, PenTool, Brain
+  Volume2, Music, PenTool, Brain, X, ArrowLeft, Heart
 } from 'lucide-react';
 
 interface SavedJournal {
@@ -46,6 +46,22 @@ export default function MindspacePage() {
   // Sound loops play simulation states
   const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
   const [audioVolume, setAudioVolume] = useState(60);
+
+  // Detailed Modal Overlay states for User Request 3
+  const [selectedJournal, setSelectedJournal] = useState<SavedJournal | null>(null);
+  const [playingVideo, setPlayingVideo] = useState<any>(null);
+
+  // Esc keydown key event listener
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedJournal(null);
+        setPlayingVideo(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const relaxAudios = [
     { id: 'sn_rain', name: 'Gentle Monsoon Rain', desc: 'Soothes sensory pathways and promotes deeper restorative rest.', duration: 'Continuous', category: 'Ambient Rain' },
@@ -254,9 +270,17 @@ export default function MindspacePage() {
             
             <div className="space-y-4 max-h-[380px] overflow-y-auto scrollbar-thin pr-1">
               {journalSavedList.map(j => (
-                <div key={j.id} className="p-4 bg-nivarra-base rounded-xl border border-nivarra-border/35 relative group">
+                <div 
+                  key={j.id} 
+                  onClick={() => setSelectedJournal(j)}
+                  className="p-4 bg-nivarra-base rounded-xl border border-nivarra-border/35 relative group cursor-pointer hover:border-[#9B84C4]/50 hover:bg-nivarra-base/80 transition-all duration-300"
+                  title="Click to view full entry detailed text"
+                >
                   <button 
-                    onClick={() => handleDeleteJournal(j.id)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeleteJournal(j.id);
+                    }}
                     className="absolute top-4 right-4 text-nivarra-text-muted hover:text-nivarra-rose transition-colors opacity-0 group-hover:opacity-100 cursor-pointer bg-transparent border-none"
                     title="Delete entry safely"
                   >
@@ -423,8 +447,9 @@ export default function MindspacePage() {
                   </div>
 
                   <button 
-                    onClick={() => setPlayingAudioId(vd.id)}
-                    className="w-full mt-2 bg-[#9B84C4]/10 hover:bg-[#9B84C4]/15 border-none text-[#9B84C4] text-xs font-bold py-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                    type="button"
+                    onClick={() => setPlayingVideo(vd)}
+                    className="w-full mt-2 bg-[#9B84C4]/10 hover:bg-[#9B84C4]/15 border-none text-[#9B84C4] text-xs font-bold py-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 focus:outline-none focus:ring-1 focus:ring-[#9B84C4]"
                   >
                     <span>Play Guide Video</span>
                     <ArrowRight size={12} />
@@ -489,6 +514,115 @@ export default function MindspacePage() {
             ))}
           </div>
 
+        </div>
+      )}
+
+      {/* ======================================= */}
+      {/* JOURNAL DETAIL POPUP VIEW MODAL */}
+      {/* ======================================= */}
+      {selectedJournal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm animate-fade-in text-left">
+          <div className="bg-nivarra-surface rounded-3xl p-6 md:p-8 max-w-lg w-full shadow-2xl border border-nivarra-border relative animate-slide-in">
+            {/* Upper Right Close X */}
+            <button 
+              onClick={() => setSelectedJournal(null)}
+              className="absolute top-4 right-4 text-nivarra-text-secondary hover:text-[#9B84C4] p-1.5 rounded-lg hover:bg-[#9B84C4]/10 transition-colors focus:outline-none focus:ring-1 focus:ring-[#9B84C4] cursor-pointer border-none bg-transparent"
+              title="Close journal viewer"
+            >
+              <X size={16} />
+            </button>
+
+            <div className="space-y-4">
+              <div className="border-b border-nivarra-border dark:border-slate-800 pb-3">
+                <span className="text-[10px] font-bold text-[#9B84C4] uppercase block tracking-wider">Saved Entry Overview</span>
+                <h3 className="text-base font-bold text-nivarra-text-primary mt-0.5">{selectedJournal.prompt}</h3>
+                <span className="text-[10px] text-nivarra-text-muted font-mono block mt-1">Logged: {selectedJournal.date}</span>
+              </div>
+
+              <div className="p-4 bg-nivarra-base/60 rounded-xl border border-nivarra-border dark:border-slate-800 max-h-[300px] overflow-y-auto text-xs md:text-sm leading-relaxed text-nivarra-text-primary italic whitespace-pre-wrap">
+                "{selectedJournal.text}"
+              </div>
+
+              <div className="flex justify-end pt-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedJournal(null)}
+                  className="flex items-center gap-1.5 text-xs font-bold text-white bg-[#9B84C4] hover:opacity-95 px-4 py-2 rounded-xl cursor-pointer transition-all focus:outline-none focus:ring-1 focus:ring-[#9B84C4] border-none"
+                >
+                  <ArrowLeft size={13} />
+                  <span>Back to journal log</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================= */}
+      {/* CINEMATIC GUIDE VIDEO POPUP PLAYER MODAL */}
+      {/* ======================================= */}
+      {playingVideo && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in text-left">
+          <div className="bg-[#120F1D] text-white rounded-3xl p-6 md:p-8 max-w-lg w-full shadow-2xl border border-slate-800 relative animate-slide-in">
+            {/* Close Upper Right X */}
+            <button 
+              onClick={() => setPlayingVideo(null)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition-colors focus:outline-none focus:ring-1 focus:ring-[#9B84C4] cursor-pointer border-none bg-transparent"
+              title="Close guide stream player"
+            >
+              <X size={16} />
+            </button>
+
+            <div className="space-y-4">
+              {/* Animated Cinematic Player Container */}
+              <div className="relative h-56 rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 flex items-center justify-center">
+                <img 
+                  src={playingVideo.url} 
+                  alt={playingVideo.title} 
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover opacity-45 pointer-events-none"
+                />
+                
+                {/* Visual pulse indicator overlay */}
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+                  <div className="w-12 h-12 rounded-full bg-[#9B84C4] text-white flex items-center justify-center shadow-lg animate-pulse">
+                    <Video size={18} className="ml-0.5" />
+                  </div>
+                  <span className="text-[10px] tracking-widest text-[#9B84C4]/90 font-bold uppercase animate-bounce">STREAMING LAB VIDEO GUIDE</span>
+                </div>
+
+                {/* Simulated Seekbar */}
+                <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-slate-950 to-transparent space-y-1.5">
+                  <div className="h-1 w-full bg-slate-800 rounded-full overflow-hidden">
+                    <div className="h-full bg-[#9B84C4] w-1/3 rounded-full" />
+                  </div>
+                  <div className="flex justify-between text-[8px] text-gray-400">
+                    <span>01:42</span>
+                    <span>{playingVideo.duration}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-1.5 text-left">
+                <div className="flex justify-between items-center text-[9px] font-bold text-[#9B84C4] uppercase">
+                  <span>Author: {playingVideo.author}</span>
+                  <span>Impact: {playingVideo.benefit}</span>
+                </div>
+                <h3 className="text-base font-black text-slate-100">{playingVideo.title}</h3>
+                <p className="text-xs text-gray-400 font-normal leading-relaxed">{playingVideo.desc}</p>
+              </div>
+
+              <div className="flex justify-end pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPlayingVideo(null)}
+                  className="text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 px-4 py-2 rounded-xl cursor-pointer transition-all focus:outline-none focus:ring-1 focus:ring-slate-500 border-none"
+                >
+                  Close Player
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 

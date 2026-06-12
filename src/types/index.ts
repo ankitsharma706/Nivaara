@@ -24,6 +24,15 @@ export interface User {
   menopause_stage: 'Perimenopause' | 'Active Menopause' | 'Post-Menopause';
   primary_concerns: string[];
   created_at: string;
+  emergency_contact?: string;
+  primary_physician?: string;
+  medical_conditions_list?: string[];
+  allergies_list?: string[];
+  medical_notes_text?: string;
+  previous_medications?: string;
+  family_history?: string;
+  specialist_notes_text?: string;
+  custom_medical_condition?: string;
 }
 
 export interface DailyLog {

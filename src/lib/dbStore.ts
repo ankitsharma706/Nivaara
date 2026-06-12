@@ -30,9 +30,9 @@ const KEYS = {
 // Initial state triggers
 const defaultUser: User = {
   id: 'u_pioneer',
-  email: 'Demo@gmail.com',
-  display_name: 'DEMO USER',
-  formal_name: 'DEMO USER',
+  email: 'akashbnr9@gmail.com',
+  display_name: 'Akash Banerjee',
+  formal_name: 'Tanuja Banerjee',
   salutation: 'Ms.',
   dob: '1978-08-15',
   blood_group: 'O+',
@@ -42,13 +42,22 @@ const defaultUser: User = {
   city: 'Bhubaneswar',
   state: 'Odisha',
   pincode: '751019',
-  medical_history: 'None reported, early symptom onset noted in late 2025.',
-  allergies: 'Dust, Penicillin',
+  medical_history: 'Early symptom onset noted in late 2025. Fluctuating vasomotor symptoms.',
+  allergies: 'Medication Allergies',
   current_medications: 'Vitamin D3 weekly, Omega 3 supplements daily',
   last_gynaec_date: '2026-02-10',
   menopause_stage: 'Active Menopause',
   primary_concerns: ['Hot flashes', 'Night sweats', 'Fluctuating sleep', 'Joint stiffness'],
   created_at: new Date('2026-05-01T08:00:00Z').toISOString(),
+  emergency_contact: 'Dr. Priya Sen (+91 98765 43210)',
+  primary_physician: 'Dr. Priya Sen (Women Clinic)',
+  medical_conditions_list: ['Thyroid Disorders', 'Anxiety'],
+  allergies_list: ['Medication Allergies', 'Environmental Allergies'],
+  medical_notes_text: 'Periodic sleep disturbances and transient vasomotor peaks. Advised daily Chandra Bhedana breathing.',
+  previous_medications: 'Calcium Sandoz 500mg daily (completed March 2026)',
+  family_history: 'Maternal history of diabetes and early bone density decline.',
+  specialist_notes_text: 'Maintain adequate calcium intake. Continue somatic stretches and pelvic flooring activities.',
+  custom_medical_condition: 'Periodic Migraines'
 };
 
 const defaultLogs: DailyLog[] = [

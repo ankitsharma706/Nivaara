@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { 
   House, Sparkle, Brain, Users, ShoppingBag, Leaf, BookOpen, 
@@ -73,6 +73,22 @@ export default function AppShell({ onLogout }: AppShellProps) {
     }
   ]);
   const [isAiLoading, setIsAiLoading] = useState(false);
+
+  // Unified Esc (Escape) Key Listener
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowNotifications(false);
+        setShowAccountMenu(false);
+        setShowHelpline(false);
+        setIsAiOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   const categories = [
     { name: 'Dashboard', path: '/dashboard', icon: House },
@@ -193,6 +209,8 @@ export default function AppShell({ onLogout }: AppShellProps) {
               onClick={() => {
                 setShowHelpline(true);
                 setSupportStep('options');
+                setShowNotifications(false);
+                setShowAccountMenu(false);
               }}
               className="p-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-900/40 text-amber-600 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-950/50 rounded-full transition-colors cursor-pointer relative"
               title="Access helpline"
@@ -204,7 +222,10 @@ export default function AppShell({ onLogout }: AppShellProps) {
             {/* Notification bell dropdown representation */}
             <div className="relative">
               <button 
-                onClick={() => setShowNotifications(!showNotifications)}
+                onClick={() => {
+                  setShowNotifications(!showNotifications);
+                  setShowAccountMenu(false);
+                }}
                 className="p-2 text-nivarra-text-secondary hover:text-nivarra-text-primary bg-nivarra-base border border-nivarra-border rounded-full transition-colors cursor-pointer relative"
               >
                 <Bell size={18} />
@@ -212,8 +233,18 @@ export default function AppShell({ onLogout }: AppShellProps) {
               </button>
 
               {showNotifications && (
-                <div className="absolute right-0 mt-3 w-72 bg-nivarra-surface rounded-2xl shadow-xl border border-nivarra-border p-4 z-50">
-                  <h4 className="text-[10px] font-bold text-nivarra-text-secondary tracking-wider uppercase mb-2">Notifications</h4>
+                <div className="absolute right-0 mt-3 w-72 bg-nivarra-surface rounded-2xl shadow-xl border border-nivarra-border p-4 z-50 animate-fade-in relative">
+                  <div className="flex justify-between items-center mb-2.5 pb-1.5 border-b border-nivarra-border/40">
+                    <h4 className="text-[10px] font-bold text-nivarra-text-secondary tracking-wider uppercase">Notifications</h4>
+                    <button
+                      type="button"
+                      onClick={() => setShowNotifications(false)}
+                      className="text-nivarra-text-muted hover:text-nivarra-text-primary hover:bg-nivarra-base p-1 rounded-lg transition-all focus:outline-none focus:ring-1 focus:ring-nivarra-rose cursor-pointer border-none bg-transparent"
+                      title="Close notification menu"
+                    >
+                      <X size={14} className="text-nivarra-text-secondary hover:text-nivarra-text-primary" />
+                    </button>
+                  </div>
                   <div className="space-y-2">
                     <div className="p-2.5 hover:bg-nivarra-base rounded-xl text-xs leading-normal border border-nivarra-border">
                       <p className="font-bold text-nivarra-text-primary">🧘‍♀️ Morning Check-in</p>
@@ -242,7 +273,10 @@ export default function AppShell({ onLogout }: AppShellProps) {
             <div className="relative shrink-0">
               <button 
                 id="header-account-menu-trigger"
-                onClick={() => setShowAccountMenu(!showAccountMenu)}
+                onClick={() => {
+                  setShowAccountMenu(!showAccountMenu);
+                  setShowNotifications(false);
+                }}
                 className="flex items-center gap-2 p-1.5 px-3 bg-nivarra-base border border-nivarra-border rounded-full hover:text-nivarra-text-primary text-nivarra-text-secondary cursor-pointer transition-colors"
                 title="Account menu"
               >
@@ -254,11 +288,21 @@ export default function AppShell({ onLogout }: AppShellProps) {
               </button>
 
               {showAccountMenu && (
-                <div className="absolute right-0 mt-3 w-56 bg-nivarra-surface rounded-2xl shadow-xl border border-nivarra-border p-4 z-50 animate-fade-in text-left">
-                  <div className="mb-2.5 pb-2 border-b border-nivarra-border text-left">
-                    <span className="text-[9px] font-bold text-nivarra-rose uppercase block tracking-wider">ACTIVE PROTOCOL</span>
-                    <p className="text-xs font-bold text-nivarra-text-primary mt-0.5">{user.salutation || 'Ms.'} {user.display_name || 'Tanuja'}</p>
-                    <p className="text-[10px] text-nivarra-text-secondary truncate mt-0.5">{user.email || 'Demo@gmail.com'}</p>
+                <div className="absolute right-0 mt-3 w-56 bg-nivarra-surface rounded-2xl shadow-xl border border-nivarra-border p-4 z-50 animate-fade-in text-left relative">
+                  <div className="flex justify-between items-start mb-2.5 pb-2 border-b border-nivarra-border text-left">
+                    <div className="min-w-0 pr-2">
+                      <span className="text-[9px] font-bold text-nivarra-rose uppercase block tracking-wider">ACTIVE PROTOCOL</span>
+                      <p className="text-xs font-bold text-nivarra-text-primary mt-0.5 truncate">{user.salutation || 'Ms.'} {user.display_name || 'Tanuja'}</p>
+                      <p className="text-[10px] text-nivarra-text-secondary truncate mt-0.5">{user.email || 'Demo@gmail.com'}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowAccountMenu(false)}
+                      className="text-nivarra-text-muted hover:text-nivarra-text-primary hover:bg-nivarra-base p-1 rounded-lg transition-all focus:outline-none focus:ring-1 focus:ring-nivarra-rose shrink-0 cursor-pointer border-none bg-transparent"
+                      title="Close profile menu"
+                    >
+                      <X size={14} className="text-nivarra-text-secondary hover:text-nivarra-text-primary" />
+                    </button>
                   </div>
                   
                   <div className="space-y-1">
@@ -452,9 +496,10 @@ export default function AppShell({ onLogout }: AppShellProps) {
                 setShowHelpline(false);
                 setSupportStep('options');
               }}
-              className="absolute top-4 right-4 text-nivarra-text-secondary hover:text-nivarra-text-primary text-xl font-light cursor-pointer border-none bg-transparent"
+              className="absolute top-4 right-4 text-nivarra-text-secondary hover:text-nivarra-text-primary p-1.5 rounded-lg hover:bg-nivarra-base transition-colors focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer border-none bg-transparent"
+              title="Close support helpline"
             >
-              &times;
+              <X size={16} />
             </button>
 
             {/* OPTIONS VIEW */}

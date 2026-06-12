@@ -11,7 +11,7 @@ import {
   Users, Calendar, Heart, ShieldAlert, Sparkles, MessageSquare, 
   MapPin, Clock, Check, Star, Mail, Send, ChevronRight, Video, 
   Phone, MessageSquareCode, BadgeAlert, Paperclip, CheckCircle2,
-  CalendarCheck, UserCheck, Stethoscope, Sparkle, ArrowLeft
+  CalendarCheck, UserCheck, Stethoscope, Sparkle, ArrowLeft, X
 } from 'lucide-react';
 import { SpecialistProfile, SessionBooking } from '../types';
 
@@ -75,6 +75,17 @@ export default function CommunityPage() {
       setActiveTab('circles');
     }
   }, [searchParams]);
+
+  // Support Keyboard Esc key to close specialist detail panel
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedSpec(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   // Enhanced Specialist Directory (all required categories represented)
   const expandedSpecialists: ExtendedSpecialist[] = [
@@ -765,15 +776,25 @@ export default function CommunityPage() {
             <span className="text-nivarra-text-primary font-bold">{selectedSpec.name}</span>
           </nav>
 
-          {/* Left Hand Back Button */}
-          <button 
-            type="button"
-            onClick={() => setSelectedSpec(null)}
-            className="flex items-center gap-1.5 text-xs font-bold text-nivarra-teal hover:opacity-85 transition-opacity border border-[#5BAF97]/20 hover:border-[#5BAF97]/40 px-4 py-2 rounded-xl bg-nivarra-surface/85 shadow-xs cursor-pointer tracking-wider"
-          >
-            <ArrowLeft size={14} className="text-[#5BAF97]" />
-            <span>BACK TO EXPERTS DIRECTORY</span>
-          </button>
+          {/* Left Hand Back Button and Right Hand Close Button Action Row */}
+          <div className="flex items-center justify-between gap-4">
+            <button 
+              type="button"
+              onClick={() => setSelectedSpec(null)}
+              className="flex items-center gap-1.5 text-xs font-bold text-nivarra-teal hover:opacity-85 transition-opacity border border-[#5BAF97]/20 hover:border-[#5BAF97]/40 px-4 py-2 rounded-xl bg-nivarra-surface/85 shadow-xs cursor-pointer tracking-wider"
+            >
+              <ArrowLeft size={14} className="text-[#5BAF97]" />
+              <span>BACK TO EXPERTS DIRECTORY</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedSpec(null)}
+              className="p-2 text-nivarra-text-secondary hover:text-[#5BAF97] hover:bg-[#5BAF97]/10 rounded-xl transition-all focus:outline-none focus:ring-1 focus:ring-[#5BAF97] cursor-pointer border-none bg-transparent"
+              title="Close specialist details"
+            >
+              <X size={18} />
+            </button>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
             
