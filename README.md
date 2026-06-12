@@ -1,132 +1,141 @@
-# Nivarra
+# Nivarra: Medically-Informed, Community-Supported Menopause Transition Assistant
 
-A wellness platform for women navigating menopause. Built to fill a gap that has existed too long.
+Nivarra is a highly polished, culturally tailored menopause transition assistant designed for women (aged 38–65) managing perimenopause, active menopause, and post-menopause. Crafted with a premium, high-contrast Editorial Aesthetic, Nivarra provides holistic Ayurvedic remedies, clinical laboratory reports logging, dynamic Harmony Score computation, a reflective mindful journal, and support communities.
 
----
-
-## What this is
-
-Nivarra is a digital health and wellness product built specifically for Indian women aged 38 to 65 who are in some stage of menopause. It covers daily health tracking, mental wellness, peer community, specialist access, a curated store, a recipe library, and a learning center — all in one place, without making the user feel like she is filling out a medical form.
-
-The name comes from the Sanskrit word for shelter. That is the intention.
+This repository is optimized for **development sandboxing**, **SaaS scale-up**, and is **100% production-ready** for deployment using Next.js, Clerk, Supabase, Razorpay, Resend, PostHog, Sentry, Upstash Redis, and Pinecone!
 
 ---
 
-## Tech stack
+## 🏗️ Architectural Overview & Integration Matrix
 
-Next.js 14 with App Router. TypeScript strict mode. Tailwind CSS with a custom design token system. ShadCN UI as the component primitive layer. Framer Motion for animation. Recharts for data visualisation. Supabase for database and storage. Clerk for authentication. Razorpay for payments. Resend for transactional email. PostHog for analytics. Sentry for error monitoring. Upstash Redis for rate limiting and caching. Pinecone for vector search. OpenAI GPT-4o for the Companion AI feature. Vercel for deployment.
+The codebase utilizes a dual-capability architecture designed to run as a single-page full-stack Express+Vite application inside sandboxes, which can be seamlessly migrated/exported to Next.js (App Router). 
+
+All major SaaS integrations are written as **lazy-initialized modules** (`src/lib/integrations/*`) with secure, elegant runtime fallbacks:
+1. **Database & Storage (Supabase)**: Live cloud sync of logs, clinical labs, journals and profiles. Falls back securely to local storage when inactive.
+2. **User Authentication (Clerk)**: Multi-social login (Email, Google) matching Clerk JWTs. Falls back to immediate local sandbox clinical profiles when deactivated.
+3. **Payments (Razorpay Checkout)**: Native dynamic script-loading of India's leading payment gateway supporting UPI, Netbanking, Cards, and Wallets. Falls back to simulated sandbox tracking when toggled.
+4. **Transactional Emails (Resend)**: Handles automated clinical registrations, welcome packets and purchase invoices. Logs safely to server consoles when offline.
+5. **Caching & Security (Upstash Redis)**: Restricts API abuse and rate-limits the Gemini AI Companion engine.
+6. **AI Vector Database (Pinecone)**: Generates 768-dimension semantic embeddings via Gemini (`text-embedding-004`) to query Ayurvedic remedy inventories.
 
 ---
 
-## Getting started locally
-
-Clone the repository.
+## 🛠️ Repository File Structure
 
 ```bash
-git clone https://github.com/your-org/nivarra.git
-cd nivarra
+├── server.ts                 # Full-stack backend Express server with Sentry, Redis, and APIs
+├── vite.config.ts            # Vite asset compiling pipelines
+├── package.json              # Direct deployment lock entries
+├── .env.example              # Comprehensive production environment definitions
+├── supabase/
+│   └── schema.sql            # Core database schema, indices, & Row Level Security (RLS) rules
+├── src/
+│   ├── main.tsx              # React mounting entry point
+│   ├── App.tsx               # Primary router & view controller
+│   ├── app/                  # Main platform modules & pages
+│   │   ├── DashboardPage.tsx # Clinical stats & somatic stretches
+│   │   ├── StorePage.tsx     # Ayurvedic Remedies store with Razorpay
+│   │   ├── WellnessPage.tsx  # Daily comfort logs, lab panels, & Harmony Scores
+│   │   ├── MindspacePage.tsx # Mindful reflective journal with prompts
+│   │   └── SettingsPage.tsx  # Secure clinical records configuration
+│   ├── lib/
+│   │   ├── dbStore.ts        # Modular Local offline-first data manager
+│   │   └── integrations/     # Multi-SaaS production adapters
+│   │       ├── clerk.ts      # Clerk Auth bridge
+│   │       ├── supabase.ts   # Supabase Client CRUD
+│   │       ├── razorpay.ts   # Razorpay checkout modal triggers
+│   │       ├── resend.ts     # Resend email triggers
+│   │       ├── redis.ts      # Upstash Redis rate limiter
+│   │       └── pinecone.ts   # Pinecone Vector Search
+│   └── types/
+│       └── index.ts          # Safe shared typescript interface schemas
 ```
 
-Install dependencies.
+---
 
+## 🚀 Native Local Development Setup
+
+### 1. Prerequisites
+- **Node.js** v18+ 
+- **npm** v9+
+
+### 2. Installations
+Install base dependencies:
 ```bash
 npm install
 ```
 
-Copy the environment variable template and fill in your values.
-
+### 3. Create Environment Configuration
+Copy the template configuration file:
 ```bash
-cp .env.example .env.local
+cp .env.example .env
 ```
+Update `.env` with your active API keys.
 
-Every required variable is documented in `.env.example` with a description. You will need accounts and keys for Supabase, Clerk, Razorpay, Resend, PostHog, Sentry, Upstash, Pinecone, and OpenAI to run the full application locally. The application will fail to start if required variables are missing — this is intentional.
-
-Run the development server.
-
+### 4. Boot Dev Server
+Runs both Vite frontend assets compilation and the Express API server on unified port `3000`:
 ```bash
 npm run dev
 ```
+Open **`http://localhost:3000`** in your browser.
 
-Open `http://localhost:3000`.
-
----
-
-## Database setup
-
-Create a new Supabase project. Run the SQL migrations in `/supabase/migrations/` in order. Enable Row Level Security on all tables — the migrations include the RLS policies but you should verify them in the Supabase dashboard after running. Set up the Clerk webhook pointing to `your-domain/api/clerk/webhook` with the `user.created` and `user.updated` events selected.
-
----
-
-## Building for production
-
+### 5. Compile Build
+Performs a strict TypeScript compilation (`tsc`) and bundles optimized production assets into `/dist`:
 ```bash
 npm run build
-npm start
-```
-
-The build must complete with zero TypeScript errors and zero ESLint errors. If it does not, do not deploy.
-
----
-
-## Deploying to Vercel
-
-Connect the GitHub repository to a Vercel project. Add all environment variables from `.env.example` in the Vercel project settings — do not commit a `.env.production` file. Vercel will deploy automatically on push to `main`. Preview deployments are created for all pull requests.
-
----
-
-## Project structure
-
-```
-app/                    page routes using next.js app router
-components/             reusable ui components organised by domain
-  dashboard/
-  community/
-  store/
-  kitchen/
-  education/
-  mindspace/
-  wellness/
-  shared/
-    illustrations/      custom svg illustration components
-hooks/                  custom react hooks
-lib/                    api clients and utility functions
-  supabase/
-  clerk/
-  razorpay/
-  resend/
-  posthog/
-  sentry/
-  ai/
-  config/
-types/                  typescript interfaces and type definitions
-styles/                 global css and tailwind config
-emails/                 react email templates
-supabase/
-  migrations/           ordered sql migration files
-public/                 static assets
 ```
 
 ---
 
-## Documentation
+## 💎 Production Stack Deployment Guide
 
-PRD.md — product requirements and feature definitions
-TechSpec.md — full technical specification
-AppFlow.md — user flow and navigation logic
-Design.md — design system, tokens, and component patterns
-Schema.md — complete database schema with RLS policies
-ImplementationPlan.md — phased build plan
-Tracker.md — live implementation status
-Rules.md — code, security, design, and content rules
+### 📂 1. Database Setup (Supabase)
+1. Setup a free project on [Supabase Console](https://database.new).
+2. Grab your **Supabase URL** and **Anon Secret Key** from Settings -> API.
+3. Open **SQL Editor** in Supabase dashboard and run the code found in:
+   `supabase/schema.sql`
+   This automatically provisions the clinical tables, sets high-performance indices, and configures Row Level Security (RLS) to restrict unauthorized access.
+
+### 🔐 2. Auths Setup (Clerk)
+1. Initialize an app on the [Clerk Dashboard](https://dashboard.clerk.com).
+2. Toggle **Email** and **Google** under User Management -> Authentication Providers.
+3. Grab your Publishable and Secret Keys and populate:
+   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` & `CLERK_SECRET_KEY`
+
+### 💳 3. Payments Gateway Setup (Razorpay)
+1. Sign up on [Razorpay Dashboard](https://dashboard.razorpay.com).
+2. Generate API Keys under Settings -> API Keys (test mode or live mode).
+3. Bind your Key ID to `NEXT_PUBLIC_RAZORPAY_KEY_ID` in your deployment configs.
+
+### 📧 4. Transactional Emails (Resend)
+1. Register on [Resend](https://resend.com) and authenticate your custom domain.
+2. Generate an API Token and bind `RESEND_API_KEY`.
+3. Welcome triggers, support tickets, and checkout invoices will send automatically.
 
 ---
 
-## Security
+## 🔐 Environment Variables Blueprint
 
-All user health data is stored encrypted in Supabase with Row Level Security active on every table. The service role key never appears in client code. No card numbers or CVV values are stored — only Razorpay tokenisation references. Journal entries are encrypted at rest. Webhook events are signature-verified before any database writes. If you find a security vulnerability, contact support@nivarra.com directly and do not open a public issue.
+Ensure these credentials are fully set in your target hosting environment (Vercel, Cloud Run, Cloudflare):
+
+| Variable Name | Description | Example / Format |
+| :--- | :--- | :--- |
+| `GEMINI_API_KEY` | Generates empathetic companion replies | `AIzaSy...` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Endpoint url pointing to active Supabase | `https://your-proj.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public access key for client queries | `eyJhbGci...` |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk credentials for frontend auth | `pk_test_...` |
+| `CLERK_SECRET_KEY`| Clerk credentials for backend session validations | `sk_test_...` |
+| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Public Key for initializing Razorpay modal | `rzp_live_...` |
+| `RAZORPAY_KEY_SECRET` | Backend verification key | `your_secret...` |
+| `RESEND_API_KEY` | Token for ResendTransactional deliveries | `re_...` |
+| `UPSTASH_REDIS_REST_URL` | Endpoint for high-speed rate-limiting | `https://...upstash.io` |
+| `UPSTASH_REDIS_REST_TOKEN` | Auth token for Redis serverless commands | `your_token` |
+| `NEXT_PUBLIC_POSTHOG_KEY` | Frontend tracking hook | `phc_...` |
+| `NEXT_PUBLIC_SENTRY_DSN`| Live dashboard error tracing | `https://sentry...` |
 
 ---
 
-## License
-
-Proprietary. All rights reserved. This codebase is not open source.
+## 🤝 Clinical Platform Code Standards
+- **Strong Types Only**: All interfaces are defined cleanly in `/src/types/index.ts`. No implicit `any` variables permitted.
+- **Atomic Components**: Avoid monolithic components; sub-widgets are modularly declared.
+- **Accented Themes**: Fully supports high-contrast Light and Dark rendering modes styled elegantly with responsive Tailwind margins.

@@ -7,6 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { useThemeLanguage } from '../lib/ThemeLanguageContext';
 import { Heart as PhosphorHeart } from 'phosphor-react';
+import { initializeRazorpayPayment } from '../lib/integrations/razorpay';
 import { 
   ShoppingBag, Trash2, Heart, Check, RefreshCw, 
   ChevronRight, Sparkles, Filter, Leaf, CreditCard, SlidersHorizontal, 
@@ -251,23 +252,47 @@ export function StorePage() {
 
   const handleRazorpayPayment = () => {
     setIsPaying(true);
-    setTimeout(() => {
-      setIsPaying(false);
-      setPaymentSuccess(true);
-      setTimeout(() => {
-        setIsRazorpayOpen(false);
-        setPaymentSuccess(false);
-        setCheckoutComplete(true);
-        setCart([]);
-        triggerToast("Checkout registered successfully!");
+    initializeRazorpayPayment({
+      amountInRs: calculateTotal(),
+      productName: cart.map(i => i.product.name).join(', ') || 'Bundle of Remedies',
+      userEmail: 'demo@nivarra.com',
+      userName: billingAddress.name || 'Tanuja User',
+      userPhone: billingAddress.phone || '9876543210',
+      onSuccess: (paymentId) => {
+        setIsPaying(false);
+        setPaymentSuccess(true);
+        
+        // Concurrent dispatch of welcome confirmation email via Resend
+        fetch('/api/emails/welcome', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: 'demo@nivarra.com',
+            userName: billingAddress.name || 'Tanuja User',
+            stage: 'Active Menopause'
+          })
+        }).catch(err => console.warn('Resend mail broadcast failed:', err));
+
         setTimeout(() => {
-          setCheckoutComplete(false);
-          setIsCartOpen(false);
-          setDiscountApplied(false);
-          setDiscountCode('');
-        }, 3500);
-      }, 1200);
-    }, 2000);
+          setIsRazorpayOpen(false);
+          setPaymentSuccess(false);
+          setCheckoutComplete(true);
+          setCart([]);
+          triggerToast(`Payment successful! Reference ID: ${paymentId}`);
+          
+          setTimeout(() => {
+            setCheckoutComplete(false);
+            setIsCartOpen(false);
+            setDiscountApplied(false);
+            setDiscountCode('');
+          }, 3500);
+        }, 1250);
+      },
+      onFailure: (reason) => {
+        setIsPaying(false);
+        triggerToast(`Payment declined: ${reason}`);
+      }
+    });
   };
 
   const handleResetFilters = () => {
