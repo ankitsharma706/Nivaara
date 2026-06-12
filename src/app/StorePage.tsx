@@ -814,9 +814,9 @@ export function StorePage() {
                   <button
                     type="button"
                     onClick={() => handleToggleWishlist(selectedProduct.id, selectedProduct.name)}
-                    className={`flex-1 font-bold text-xs py-4 rounded-xl border flex items-center justify-center gap-1.5 transition-all cursor-pointer bg-nivarra-surface ${wishlist.includes(selectedProduct.id) ? 'border-nivarra-rose text-nivarra-rose font-black shadow-xs bg-nivarra-rose/[0.04]' : 'border-nivarra-border hover:border-nivarra-rose/40 text-nivarra-text-secondary'}`}
+                    className={`flex-1 font-bold text-xs py-4 rounded-xl border flex items-center justify-center gap-1.5 transition-all cursor-pointer bg-nivarra-surface ${wishlist.includes(selectedProduct.id) ? 'border-red-500 text-red-500 font-black shadow-xs bg-red-500/[0.04]' : 'border-nivarra-border hover:border-red-500/40 text-nivarra-text-secondary'}`}
                   >
-                    <Heart size={14} fill={wishlist.includes(selectedProduct.id) ? 'currentColor' : 'none'} />
+                    <Heart size={14} fill={wishlist.includes(selectedProduct.id) ? '#ef4444' : 'none'} className={wishlist.includes(selectedProduct.id) ? 'text-red-500' : ''} />
                     <span>{wishlist.includes(selectedProduct.id) ? 'FAVORITED' : 'ADD FAVORITES'}</span>
                   </button>
                   
@@ -1371,7 +1371,7 @@ export function StorePage() {
                             <PhosphorHeart 
                               size={18} 
                               weight={isFavorited ? 'fill' : 'regular'} 
-                              style={{ color: isFavorited ? 'var(--accent-rose)' : 'var(--nivarra-text-secondary)' }}
+                              style={{ color: isFavorited ? '#ef4444' : 'var(--nivarra-text-secondary)' }}
                             />
                           </button>
 

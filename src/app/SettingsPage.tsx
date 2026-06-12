@@ -795,7 +795,7 @@ export default function SettingsPage() {
                 </div>
 
                 <p className="text-xs text-nivarra-text-secondary leading-relaxed font-normal">
-                  Toggle native regional language options. When activated, all critical metrics, breathing menus, and AI chats translate instantly.
+                  Toggle native regional language options. When activated, all critical metrics, breathing menus, and companion chats translate instantly.
                 </p>
 
                 <div className="bg-nivarra-base/40 p-6 rounded-2xl border border-nivarra-border space-y-4">

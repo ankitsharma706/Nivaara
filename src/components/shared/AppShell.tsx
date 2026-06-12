@@ -67,13 +67,13 @@ export default function AppShell({ onLogout }: AppShellProps) {
     }
   };
 
-  // AI Floating companion states
+  // Floating companion states
   const [isAiOpen, setIsAiOpen] = useState(false);
   const [aiInputMessage, setAiInputMessage] = useState('');
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([
     {
       role: 'assistant',
-      content: `Welcome Ms. ${user.display_name}. I am Nivarra AI. Are you experiencing an abrupt hot flash, joint stiffness, or fatigue? I'm here to offer cooling tips or recipes.`
+      content: `Welcome Ms. ${user.display_name}. I am Nivarra. Are you experiencing an abrupt hot flash, joint stiffness, or fatigue? I'm here to offer cooling tips or recipes.`
     }
   ]);
   const [isAiLoading, setIsAiLoading] = useState(false);
@@ -150,7 +150,7 @@ export default function AppShell({ onLogout }: AppShellProps) {
     }
   };
 
-  // Chat with Nivarra AI representation
+  // Chat with Nivarra representation
   const handleSendAiMessage = async (msgContent?: string) => {
     const textToSend = msgContent || aiInputMessage;
     if (!textToSend.trim() && !attachedImage) return;
@@ -665,7 +665,7 @@ export default function AppShell({ onLogout }: AppShellProps) {
           height: '64px',
           boxShadow: 'var(--shadow-float)'
         }}
-        title="Nivarra Companion AI"
+        title="Nivarra Companion"
       >
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white">
           <circle cx="12" cy="12" r="10" />
@@ -693,7 +693,7 @@ export default function AppShell({ onLogout }: AppShellProps) {
               </div>
               <div>
                 <h4 className="text-[14px] font-bold text-nivarra-text-primary tracking-tight leading-none text-left">Nivarra Companion</h4>
-                <p className="text-[10px] text-nivarra-text-secondary mt-1 font-normal text-left">Private AI Health Guide</p>
+                <p className="text-[10px] text-nivarra-text-secondary mt-1 font-normal text-left">Private Wellness Companion</p>
               </div>
             </div>
             <button 
@@ -952,7 +952,7 @@ export default function AppShell({ onLogout }: AppShellProps) {
                 </div>
 
                 <div className="space-y-2.5">
-                  {/* Option 1: AI Chat Companion */}
+                  {/* Option 1: Companion Chat */}
                   <button
                     onClick={() => setSupportStep('chat_confirm')}
                     className="w-full text-left p-3.5 rounded-2xl bg-nivarra-base hover:bg-nivarra-surface border border-nivarra-border transition-colors flex items-center gap-3 cursor-pointer"
@@ -961,7 +961,7 @@ export default function AppShell({ onLogout }: AppShellProps) {
                       <Smiley size={18} weight="bold" />
                     </div>
                     <div>
-                      <span className="text-xs font-bold text-nivarra-text-primary block">Nivarra AI Chat</span>
+                      <span className="text-xs font-bold text-nivarra-text-primary block">Nivarra Chat Companion</span>
                       <span className="text-[10px] text-nivarra-text-secondary font-normal">Get cooling tips and wellness suggestions instantly</span>
                     </div>
                   </button>
@@ -1018,7 +1018,7 @@ export default function AppShell({ onLogout }: AppShellProps) {
                   <Smiley size={28} />
                 </div>
                 <div className="space-y-2">
-                  <h3 className="text-lg text-nivarra-text-primary font-bold">Open AI Companion Chat?</h3>
+                  <h3 className="text-lg text-nivarra-text-primary font-bold">Open Companion Chat?</h3>
                   <p className="text-xs text-nivarra-text-secondary leading-relaxed">
                     This opens a friendly, safe chat window with our wellness assistant on your screen.
                   </p>
@@ -1031,7 +1031,7 @@ export default function AppShell({ onLogout }: AppShellProps) {
                     }}
                     className="flex-1 bg-nivarra-rose text-white text-xs font-bold py-3.5 rounded-xl cursor-pointer border-none"
                   >
-                    Open AI Chat
+                    Open Chat Companion
                   </button>
                   <button 
                     onClick={() => setSupportStep('options')}

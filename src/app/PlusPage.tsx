@@ -1251,7 +1251,7 @@ export default clerkMiddleware((auth, req) => {
                   <Sparkles size={16} /> Companion Priority Support
                 </h4>
                 <p className="text-xs text-nivarra-text-secondary leading-relaxed font-normal">
-                  Access the AI Companion anytime for quick responses, clinical article insights, and custom wellness plan summaries.
+                  Access the Nivarra Companion anytime for quick responses, clinical article insights, and custom wellness plan summaries.
                 </p>
               </div>
             </div>
