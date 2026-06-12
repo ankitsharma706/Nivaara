@@ -64,22 +64,16 @@ Install base dependencies:
 ```bash
 npm install
 ```
-
-### 3. Create Environment Configuration
-Copy the template configuration file:
-```bash
-cp .env.example .env
-```
 Update `.env` with your active API keys.
 
-### 4. Boot Dev Server
+### 3. Boot Dev Server
 Runs both Vite frontend assets compilation and the Express API server on unified port `3000`:
 ```bash
 npm run dev
 ```
 Open **`http://localhost:3000`** in your browser.
 
-### 5. Compile Build
+### 4. Compile Build
 Performs a strict TypeScript compilation (`tsc`) and bundles optimized production assets into `/dist`:
 ```bash
 npm run build
@@ -111,29 +105,6 @@ npm run build
 1. Register on [Resend](https://resend.com) and authenticate your custom domain.
 2. Generate an API Token and bind `RESEND_API_KEY`.
 3. Welcome triggers, support tickets, and checkout invoices will send automatically.
-
----
-
-## Environment Variables Blueprint
-
-Ensure these credentials are fully set in your target hosting environment (Vercel, Cloud Run, Cloudflare):
-
-| Variable Name | Description | Example / Format |
-| :--- | :--- | :--- |
-| `GEMINI_API_KEY` | Generates empathetic companion replies | `AIzaSy...` |
-| `NEXT_PUBLIC_SUPABASE_URL` | Endpoint url pointing to active Supabase | `https://your-proj.supabase.co` |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public access key for client queries | `eyJhbGci...` |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk credentials for frontend auth | `pk_test_...` |
-| `CLERK_SECRET_KEY`| Clerk credentials for backend session validations | `sk_test_...` |
-| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Public Key for initializing Razorpay modal | `rzp_live_...` |
-| `RAZORPAY_KEY_SECRET` | Backend verification key | `your_secret...` |
-| `RESEND_API_KEY` | Token for ResendTransactional deliveries | `re_...` |
-| `UPSTASH_REDIS_REST_URL` | Endpoint for high-speed rate-limiting | `https://...upstash.io` |
-| `UPSTASH_REDIS_REST_TOKEN` | Auth token for Redis serverless commands | `your_token` |
-| `NEXT_PUBLIC_POSTHOG_KEY` | Frontend tracking hook | `phc_...` |
-| `NEXT_PUBLIC_SENTRY_DSN`| Live dashboard error tracing | `https://sentry...`|
-
----
 
 ## Clinical Platform Code Standards
 - **Strong Types Only**: All interfaces are defined cleanly in `/src/types/index.ts`. No implicit `any` variables permitted.
