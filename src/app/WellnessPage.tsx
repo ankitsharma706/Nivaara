@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { dbStore } from '../lib/dbStore';
 import { useThemeLanguage } from '../lib/ThemeLanguageContext';
 import { 
@@ -299,30 +300,73 @@ export default function WellnessPage() {
         </div>
 
         {/* Categories Tab Selector */}
-        <div className="flex flex-wrap gap-1 bg-nivarra-base p-1 rounded-xl border border-nivarra-border">
-          {[
-            { id: 'trackers', label: 'Daily Log' },
-            { id: 'exercises', label: 'Guided Exercises' },
-            { id: 'challenges', label: 'Challenges' },
-            { id: 'games', label: 'Mind Relaxation' },
-            { id: 'achievements', label: 'Achievements' }
-          ].map(tb => (
-            <button
-              id={`tab-${tb.id}`}
-              key={tb.id}
-              onClick={() => setActiveTab(tb.id as any)}
-              className={`px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border-none ${activeTab === tb.id ? 'bg-nivarra-rose text-white shadow-xs' : 'text-nivarra-text-secondary hover:text-nivarra-text-primary hover:bg-nivarra-surface'}`}
-            >
-              {tb.label}
-            </button>
-          ))}
+        <div className="w-full lg:w-auto overflow-x-auto scrollbar-none shrink-0" style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
+          <div 
+            className="inline-flex items-center"
+            style={{
+              background: 'var(--surface, #FFFFFF)',
+              border: '1px solid rgba(196, 120, 158, 0.2)',
+              borderRadius: '9999px',
+              padding: '4px',
+              gap: '2px',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            {[
+              { id: 'trackers', label: 'Daily Log' },
+              { id: 'exercises', label: 'Guided Exercises' },
+              { id: 'challenges', label: 'Challenges' },
+              { id: 'games', label: 'Mind Relaxation' },
+              { id: 'achievements', label: 'Achievements' }
+            ].map(tb => {
+              const isActive = activeTab === tb.id;
+              return (
+                <button
+                  id={`tab-${tb.id}`}
+                  key={tb.id}
+                  onClick={() => setActiveTab(tb.id as any)}
+                  className="relative flex items-center justify-center cursor-pointer border-none select-none"
+                  style={{
+                    padding: '8px 20px',
+                    borderRadius: '9999px',
+                    fontSize: '14px',
+                    fontWeight: isActive ? 500 : 400,
+                    color: isActive ? '#FFFFFF' : 'var(--nivarra-text-secondary, #6B6578)',
+                    transition: 'color 200ms ease',
+                    background: 'transparent',
+                    outline: 'none'
+                  }}
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId="wellness-tab-indicator"
+                      className="absolute inset-0"
+                      style={{
+                        background: 'var(--accent, #C4789E)',
+                        borderRadius: '9999px',
+                        zIndex: 0
+                      }}
+                      transition={{
+                        type: 'spring',
+                        stiffness: 400,
+                        damping: 35
+                      }}
+                    />
+                  )}
+                  <span className="relative z-10">{tb.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
       {notification && (
-        <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-400 p-4 rounded-xl text-xs font-semibold flex items-center gap-2 animate-fade-in shadow-xs">
-          <Check size={16} className="text-emerald-600 dark:text-emerald-400" />
-          <span>{notification}</span>
+        <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-400 p-4 rounded-xl text-xs font-semibold flex items-center gap-2.5 animate-fade-in shadow-xs overflow-hidden">
+          <Check size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <div className="flex-1 min-w-0" style={{ whiteSpace: 'normal', overflowWrap: 'break-word' }}>
+            <span>{notification}</span>
+          </div>
         </div>
       )}
 

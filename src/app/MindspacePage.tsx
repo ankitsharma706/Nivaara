@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { useThemeLanguage } from '../lib/ThemeLanguageContext';
 import { 
   Trash2, Play, StopCircle, ArrowRight, Video, Clapperboard, 
@@ -182,22 +183,63 @@ export default function MindspacePage() {
         </div>
 
         {/* Tab selection toggles */}
-        <div className="flex bg-nivarra-surface p-1 rounded-full border border-nivarra-border shadow-xs overflow-x-auto scrollbar-none w-full lg:w-auto">
-          {[
-            { id: 'journal', label: 'Journal' },
-            { id: 'sounds', label: 'Relax Sounds' },
-            { id: 'media', label: 'Videos' },
-            { id: 'movies', label: 'Movies' }
-          ].map(tb => (
-            <button
-              id={`mindspace-tab-${tb.id}`}
-              key={tb.id}
-              onClick={() => setActiveSubTab(tb.id as any)}
-              className={`flex-1 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border-none ${activeSubTab === tb.id ? 'bg-[#9B84C4] text-white shadow-sm' : 'text-nivarra-text-secondary hover:text-nivarra-text-primary bg-transparent'}`}
-            >
-              {tb.label}
-            </button>
-          ))}
+        <div className="w-full lg:w-auto overflow-x-auto scrollbar-none shrink-0" style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
+          <div 
+            className="inline-flex items-center"
+            style={{
+              background: 'var(--surface, #FFFFFF)',
+              border: '1px solid rgba(155, 132, 196, 0.2)',
+              borderRadius: '9999px',
+              padding: '4px',
+              gap: '2px',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            {[
+              { id: 'journal', label: 'Journal' },
+              { id: 'sounds', label: 'Relax Sounds' },
+              { id: 'media', label: 'Videos' },
+              { id: 'movies', label: 'Movies' }
+            ].map(tb => {
+              const isActive = activeSubTab === tb.id;
+              return (
+                <button
+                  id={`mindspace-tab-${tb.id}`}
+                  key={tb.id}
+                  onClick={() => setActiveSubTab(tb.id as any)}
+                  className="relative flex items-center justify-center cursor-pointer border-none select-none"
+                  style={{
+                    padding: '8px 20px',
+                    borderRadius: '9999px',
+                    fontSize: '14px',
+                    fontWeight: isActive ? 500 : 400,
+                    color: isActive ? '#FFFFFF' : 'var(--nivarra-text-secondary, #6B6578)',
+                    transition: 'color 200ms ease',
+                    background: 'transparent',
+                    outline: 'none'
+                  }}
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId="mindspace-tab-indicator"
+                      className="absolute inset-0"
+                      style={{
+                        background: '#9B84C4',
+                        borderRadius: '9999px',
+                        zIndex: 0
+                      }}
+                      transition={{
+                        type: 'spring',
+                        stiffness: 400,
+                        damping: 35
+                      }}
+                    />
+                  )}
+                  <span className="relative z-10">{tb.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 

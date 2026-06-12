@@ -84,10 +84,10 @@ export default function EducationPage() {
 
   const symptomList = [
     { id: 'flash', label: 'Severe / frequent hot flashes' },
-    { id: 'sleep', label: 'Waking up sweating & sleep insomnia' },
-    { id: 'joint', label: 'Morning joint stiffness & localized hand creaks' },
+    { id: 'sleep', label: 'Waking up sweating and sleep insomnia' },
+    { id: 'joint', label: 'Morning joint stiffness and localized hand creaks' },
     { id: 'mood', label: 'Intense anxiety waves / brain fog retrieval gaps' },
-    { id: 'dryness', label: 'Intimate dryness & urinary urgency' }
+    { id: 'dryness', label: 'Intimate dryness and urinary urgency' }
   ];
 
   const handleToggleSymptom = (symId: string) => {
@@ -107,7 +107,7 @@ export default function EducationPage() {
     <div className="space-y-8 w-full pb-12 animate-fade-in text-nivarra-text-primary">
       
       {/* HEADER BAR */}
-      <div className="border-b border-nivarra-border dark:border-[#2C283A] pb-6">
+      <div>
         <span className="text-xs uppercase tracking-widest text-[#E8A94A] font-bold bg-[#E8A94A]/10 px-3 py-1 rounded-full text-[#D4A847]">MEDICALLY INFORMED READS</span>
         <h1 className="text-3xl font-bold mt-2 text-nivarra-text-primary tracking-tight">Education Room</h1>
         <p className="text-sm text-nivarra-text-secondary leading-relaxed font-normal mt-1.5 max-w-2xl">
@@ -123,7 +123,7 @@ export default function EducationPage() {
           {selectedArticle ? (
             
             // INDIVIDUAL ARTICLE STUDY WORKSPACE
-            <div className="bg-nivarra-surface rounded-2xl border border-nivarra-border/50 shadow-card p-6 md:p-8 space-y-6">
+            <div className="bg-nivarra-surface border border-nivarra-border rounded-2xl shadow-card p-6 md:p-8 space-y-6">
               {/* Back and Close Actions Header */}
               <div className="flex items-center justify-between gap-4">
                 <button 
@@ -186,17 +186,19 @@ export default function EducationPage() {
                 <div 
                   key={art.id}
                   onClick={() => setSelectedArticle(art)}
-                  className="bg-nivarra-surface rounded-2xl border border-nivarra-border/50 shadow-card p-5 hover:border-nivarra-rose/25 transition-all cursor-pointer flex flex-col sm:flex-row gap-5 items-start sm:items-center"
+                  className="bg-nivarra-surface rounded-[16px] shadow-card hover:shadow-float p-0 overflow-hidden border-0 transition-all cursor-pointer flex flex-row items-stretch"
                 >
-                  <img 
-                    src={art.image} 
-                    alt={art.title} 
-                    referrerPolicy="no-referrer"
-                    className="w-24 h-24 rounded-xl object-cover shadow-sm border border-nivarra-border/40 shrink-0"
-                  />
-                  <div className="space-y-1.5 flex-1 min-w-0">
+                  <div className="w-[120px] shrink-0 overflow-hidden relative">
+                    <img 
+                      src={art.image} 
+                      alt={art.title} 
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover rounded-none"
+                    />
+                  </div>
+                  <div className="p-4 flex-1 min-w-0 space-y-1.5 flex flex-col justify-center text-left">
                     <span className="text-[9px] font-bold text-nivarra-rose tracking-widest uppercase">{art.category}</span>
-                    <h3 className="text-xl font-bold text-nivarra-text-primary leading-snug">
+                    <h3 className="text-sm md:text-md font-bold text-nivarra-text-primary leading-snug line-clamp-2">
                       {art.title}
                     </h3>
                     <p className="text-[11px] text-nivarra-text-secondary leading-normal font-normal">
@@ -220,7 +222,7 @@ export default function EducationPage() {
 
         {/* CONSULTATION PREPARATION CHEATSHEET (5 cols wide) */}
         <div className="lg:col-span-5">
-          <div className="bg-nivarra-surface rounded-2xl border border-nivarra-border/50 shadow-card p-6 space-y-6">
+          <div className="bg-nivarra-surface rounded-[16px] shadow-card p-6 space-y-6">
             <span className="text-[10px] font-bold tracking-widest text-[#E8A94A] uppercase block mb-1">APPOINTMENT CO-PILOT</span>
             <h3 className="text-xl text-nivarra-text-primary font-bold mb-2">Doctor Consult Checklist</h3>
             
@@ -242,12 +244,9 @@ export default function EducationPage() {
                     {selectedSymptoms.length === 0 ? (
                       <p className="text-nivarra-text-muted italic">General endocrine wellness tracking</p>
                     ) : (
-                      <ul className="list-disc list-inside space-y-1 pl-1">
-                        {selectedSymptoms.map(sid => {
-                          const original = symptomList.find(s => s.id === sid);
-                          return <li key={sid} className="text-nivarra-text-secondary font-semibold">{original?.label}</li>;
-                        })}
-                      </ul>
+                      <p className="text-nivarra-text-secondary">
+                        The symptoms identified for professional evaluation include {selectedSymptoms.map(sid => symptomList.find(s => s.id === sid)?.label).join(', ')}. These symptoms indicate specific biological changes that are best addressed collaboratively during your upcoming endocrine health review.
+                      </p>
                     )}
                   </div>
 
@@ -260,11 +259,9 @@ export default function EducationPage() {
 
                   <div className="space-y-2 text-xs text-nivarra-text-primary pt-2 border-t border-nivarra-border/50">
                     <p className="font-bold text-nivarra-text-secondary">Key Diagnostic Questions to Present:</p>
-                    <ul className="space-y-1.5 pl-3 list-decimal">
-                      <li>"Given my hormone timeline metrics, do you recommend bone densitometry (DEXA) scans this quarter?"</li>
-                      <li>"Are there safe, estrogen-free botanical barrier moisturizers to protect dry private tissue layers?"</li>
-                      <li>"Could these evening flash surges be contributing to insomnia, and are lifestyle sleep adjustments recommended?"</li>
-                    </ul>
+                    <p className="text-nivarra-text-secondary leading-relaxed pt-1">
+                      During your visit, you might ask whether a bone densitometry or DEXA scan is recommended this quarter given your hormone timeline metrics. You can also explore options for safe, estrogen-free botanical barrier moisturizers to protect sensitive tissue layers. Finally, it can be valuable to discuss if your evening flash surges are contributing directly to sleep disruption, and what specific lifestyle adjustments can restore restful sleep patterns.
+                    </p>
                   </div>
                 </div>
 
@@ -306,12 +303,19 @@ export default function EducationPage() {
                         <div 
                           key={sym.id}
                           onClick={() => handleToggleSymptom(sym.id)}
-                          className={`p-3 rounded-xl border text-xs cursor-pointer flex items-center gap-2.5 transition-all ${isChecked ? 'bg-[#E8A94A]/10 border-[#E8A94A]/30 text-nivarra-text-primary' : 'bg-nivarra-base border-nivarra-border hover:border-[#E8A94A]/25'}`}
+                          className={`flex items-center cursor-pointer transition-all bg-nivarra-surface border rounded-[12px] h-[52px] px-4 gap-3 select-none ${isChecked ? 'border-nivarra-rose text-nivarra-text-primary animate-none' : 'border-nivarra-border hover:border-nivarra-rose/40 text-nivarra-text-primary animate-none'}`}
                         >
-                          <div className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${isChecked ? 'border-[#E8A94A] bg-[#E8A94A] text-slate-900' : 'border-nivarra-border'}`}>
-                            {isChecked && <span className="font-extrabold text-[9px]">&#10003;</span>}
+                          <div 
+                            className={`w-5 h-5 rounded-full border-[1.5px] flex items-center justify-center shrink-0 bg-nivarra-surface ${
+                              isChecked ? 'border-nivarra-rose' : 'border-nivarra-border'
+                            }`}
+                            style={{ width: '20px', height: '20px' }}
+                          >
+                            {isChecked && (
+                              <div className="w-2.5 h-2.5 rounded-full bg-nivarra-rose animate-none" style={{ width: '10px', height: '10px' }} />
+                            )}
                           </div>
-                          <span className="font-bold text-nivarra-text-secondary">{sym.label}</span>
+                          <span className="text-[14px] font-normal leading-none text-nivarra-text-primary truncate">{sym.label}</span>
                         </div>
                       );
                     })}

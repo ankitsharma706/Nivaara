@@ -30,9 +30,9 @@ const KEYS = {
 // Initial state triggers
 const defaultUser: User = {
   id: 'u_pioneer',
-  email: 'akashbnr9@gmail.com',
-  display_name: 'Akash Banerjee',
-  formal_name: 'Tanuja Banerjee',
+  email: 'demo@nivarra.com',
+  display_name: 'Akash',
+  formal_name: 'Tanuja User',
   salutation: 'Ms.',
   dob: '1978-08-15',
   blood_group: 'O+',

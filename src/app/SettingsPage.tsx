@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { useThemeLanguage, AccentType } from '../lib/ThemeLanguageContext';
 import { dbStore } from '../lib/dbStore';
@@ -176,17 +177,87 @@ export default function SettingsPage() {
         </p>
       </div>
 
+      {/* MOBILE SECONDARY NAVIGATION CHIP STRIP */}
+      <div className="md:hidden w-full overflow-x-auto scrollbar-none pb-2 select-none" style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
+        <div 
+          className="inline-flex items-center"
+          style={{
+            background: 'var(--surface, #FFFFFF)',
+            border: '1px solid rgba(196, 120, 158, 0.2)',
+            borderRadius: '9999px',
+            padding: '4px',
+            gap: '2px',
+            whiteSpace: 'nowrap'
+          }}
+        >
+          {[
+            { id: 'account', label: 'Profile', icon: User },
+            { id: 'theme', label: 'Theme', icon: Palette },
+            { id: 'language', label: 'Language', icon: Globe },
+            { id: 'notifications', label: 'Notifications', icon: Bell },
+            { id: 'caregiver', label: 'Caregiver', icon: HeartHandshake },
+            { id: 'privacy', label: 'Privacy', icon: ShieldCheck },
+            { id: 'saved_cards', label: 'Cards', icon: CreditCard }
+          ].map(btn => {
+            const isActive = activeSection === btn.id;
+            const Icon = btn.icon;
+            return (
+              <button
+                id={`settings-mobile-menu-${btn.id}`}
+                key={btn.id}
+                type="button"
+                onClick={() => setActiveSection(btn.id as SettingsSection)}
+                className="relative flex items-center justify-center gap-1.5 cursor-pointer border-none select-none"
+                style={{
+                  padding: '8px 16px',
+                  borderRadius: '9999px',
+                  fontSize: '13px',
+                  fontWeight: isActive ? 500 : 400,
+                  color: isActive ? '#FFFFFF' : 'var(--nivarra-text-secondary, #6B6578)',
+                  transition: 'color 200ms ease',
+                  background: 'transparent',
+                  outline: 'none'
+                }}
+              >
+                {isActive && (
+                  <motion.div
+                    layoutId="settings-tab-indicator"
+                    className="absolute inset-0"
+                    style={{
+                      background: 'var(--accent, #C4789E)',
+                      borderRadius: '9999px',
+                      zIndex: 0
+                    }}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 400,
+                      damping: 35
+                    }}
+                  />
+                )}
+                <Icon size={12} className="relative z-10" />
+                <span className="relative z-10">{btn.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {saveSuccess && (
-        <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-400 p-4 rounded-xl text-xs font-semibold flex items-center gap-2 animate-fade-in shadow-xs">
-          <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400" />
-          <span>Preferences updated! Your settings have been applied cleanly across Nivarra.</span>
+        <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-400 p-4 rounded-xl text-xs font-semibold flex items-center gap-2.5 animate-fade-in shadow-xs overflow-hidden">
+          <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <div className="flex-1 min-w-0" style={{ whiteSpace: 'normal', overflowWrap: 'break-word' }}>
+            <span>Preferences updated! Your settings have been applied cleanly across Nivarra.</span>
+          </div>
         </div>
       )}
 
       {notification && (
-        <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-400 p-4 rounded-xl text-xs font-semibold flex items-center gap-2 animate-fade-in shadow-xs">
-          <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400" />
-          <span>{notification}</span>
+        <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-400 p-4 rounded-xl text-xs font-semibold flex items-center gap-2.5 animate-fade-in shadow-xs overflow-hidden">
+          <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <div className="flex-1 min-w-0" style={{ whiteSpace: 'normal', overflowWrap: 'break-word' }}>
+            <span>{notification}</span>
+          </div>
         </div>
       )}
 
@@ -194,7 +265,7 @@ export default function SettingsPage() {
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         
         {/* LEFT NAVIGATION COLUMN */}
-        <div className="md:col-span-4 bg-nivarra-surface rounded-2xl border border-nivarra-border/50 p-4 shadow-card space-y-1">
+        <div className="hidden md:block md:col-span-4 bg-nivarra-surface rounded-2xl border border-nivarra-border/50 p-4 shadow-card space-y-1">
           <span className="text-[10px] font-bold text-nivarra-text-muted uppercase px-4.5 block mb-2 tracking-wider">Settings Sections</span>
           
           {[
@@ -340,7 +411,7 @@ export default function SettingsPage() {
                         {[
                           'Diabetes',
                           'Thyroid Disorders',
-                          'PCOS',
+                          'PMOS',
                           'Hypertension',
                           'Osteoporosis',
                           'Arthritis',
@@ -348,8 +419,16 @@ export default function SettingsPage() {
                           'Depression'
                         ].map(cond => {
                           const isChecked = conditions.includes(cond);
+                          let checkedColor = '#C4789E'; // pink default
+                          if (cond === 'PMOS') {
+                            checkedColor = '#C4789E'; // pink
+                          } else if (cond === 'Anxiety' || cond === 'Depression') {
+                            checkedColor = '#5BAF97'; // green
+                          } else {
+                            checkedColor = '#F59E0B'; // amber for thyroid/medical flags
+                          }
                           return (
-                            <label key={cond} className="flex items-center gap-2 text-xs font-semibold text-nivarra-text-secondary cursor-pointer select-none py-0.5 hover:text-nivarra-text-primary">
+                            <label key={cond} className="flex items-center gap-2.5 text-xs font-semibold text-nivarra-text-secondary cursor-pointer select-none py-1 hover:text-nivarra-text-primary">
                               <input 
                                 id={`condition-checkbox-${cond}`}
                                 type="checkbox"
@@ -361,8 +440,22 @@ export default function SettingsPage() {
                                     setConditions(conditions.filter(c => c !== cond));
                                   }
                                 }}
-                                className="w-4 h-4 accent-nivarra-rose rounded bg-nivarra-base border-nivarra-border cursor-pointer"
+                                className="sr-only"
                               />
+                              <div 
+                                className="w-4 h-4 flex items-center justify-center shrink-0 transition-all"
+                                style={{
+                                  borderRadius: '6px',
+                                  border: isChecked ? '1.5px solid transparent' : '1.5px solid var(--nivarra-border, rgba(155, 132, 196, 0.2))',
+                                  backgroundColor: isChecked ? checkedColor : 'transparent',
+                                }}
+                              >
+                                {isChecked && (
+                                  <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M5 12l5 5l10 -10" />
+                                  </svg>
+                                )}
+                              </div>
                               <span>{cond}</span>
                             </label>
                           );
@@ -394,8 +487,9 @@ export default function SettingsPage() {
                           { id: 'Other Allergies', label: 'Other Allergies' }
                         ].map(alg => {
                           const isChecked = selectedAllergies.includes(alg.id);
+                          const checkedColor = '#F59E0B'; // amber for medical flags
                           return (
-                            <label key={alg.id} className="flex items-center gap-2 text-xs font-semibold text-nivarra-text-secondary cursor-pointer select-none py-0.5 hover:text-nivarra-text-primary">
+                            <label key={alg.id} className="flex items-center gap-2.5 text-xs font-semibold text-nivarra-text-secondary cursor-pointer select-none py-1 hover:text-nivarra-text-primary">
                               <input 
                                 id={`allergy-checkbox-${alg.id}`}
                                 type="checkbox"
@@ -407,12 +501,45 @@ export default function SettingsPage() {
                                     setSelectedAllergies(selectedAllergies.filter(a => a !== alg.id));
                                   }
                                 }}
-                                className="w-4 h-4 accent-nivarra-rose rounded bg-nivarra-base border-nivarra-border cursor-pointer"
+                                className="sr-only"
                               />
+                              <div 
+                                className="w-4 h-4 flex items-center justify-center shrink-0 transition-all"
+                                style={{
+                                  borderRadius: '6px',
+                                  border: isChecked ? '1.5px solid transparent' : '1.5px solid var(--nivarra-border, rgba(155, 132, 196, 0.2))',
+                                  backgroundColor: isChecked ? checkedColor : 'transparent',
+                                }}
+                              >
+                                {isChecked && (
+                                  <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M5 12l5 5l10 -10" />
+                                  </svg>
+                                )}
+                              </div>
                               <span>{alg.label}</span>
                             </label>
                           );
                         })}
+                      </div>
+                    </div>
+
+                    {/* MEDICAL CHECKBOX COLOR LEGEND */}
+                    <div className="p-3.5 bg-nivarra-base/30 rounded-xl border border-nivarra-border/40 text-[10px] space-y-1.5 leading-relaxed">
+                      <span className="font-bold text-nivarra-text-muted uppercase tracking-wider block">Checklist Color Legend</span>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div className="flex items-center gap-1.5">
+                          <span className="w-2 hs rounded-full shrink-0" style={{ backgroundColor: '#C4789E', width: '10px', height: '10px' }} />
+                          <span className="text-nivarra-text-secondary font-semibold"><strong className="text-nivarra-rose">Pink:</strong> Hormonal conditions (PMOS)</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="w-2 hs rounded-full shrink-0" style={{ backgroundColor: '#F59E0B', width: '10px', height: '10px' }} />
+                          <span className="text-nivarra-text-secondary font-semibold"><strong className="text-amber-500">Amber:</strong> Medical &amp; Allergy flags</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="w-2 hs rounded-full shrink-0" style={{ backgroundColor: '#5BAF97', width: '10px', height: '10px' }} />
+                          <span className="text-nivarra-text-secondary font-semibold"><strong className="text-teal-500">Teal:</strong> Mental &amp; Emotional wellness</span>
+                        </div>
                       </div>
                     </div>
 
@@ -548,22 +675,7 @@ export default function SettingsPage() {
                   <strong>Database Node Status:</strong> Connected. All records are saved securely inside local cache memory parameters.
                 </div>
 
-                {/* Secure Sign Out Section inside Account Tab context */}
-                <div className="p-5 bg-rose-500/[0.03] border border-rose-500/15 rounded-2xl space-y-3 mt-6">
-                  <div>
-                    <h4 className="text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5 uppercase tracking-wider">{t('general.signout')}</h4>
-                    <p className="text-[10px] text-nivarra-text-secondary leading-relaxed mt-1 font-normal">
-                      Pressing sign out will securely sign out the user, destroy session credentials, and safely redirect to the landing page.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleDoubleSignOut}
-                    className="bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs px-6 py-2.5 rounded-full border-none cursor-pointer transition-all shadow-xs"
-                  >
-                    Wipe &amp; Disconnect Session
-                  </button>
-                </div>
+
               </div>
             )}
 
@@ -763,12 +875,28 @@ export default function SettingsPage() {
                       <h4 className="text-xs font-bold text-nivarra-text-primary">WhatsApp Reminders</h4>
                       <p className="text-[10px] text-nivarra-text-secondary">Get a gentle, privacy-packaged WhatsApp check-in every morning at 8:00 AM to help log your metrics easily.</p>
                     </div>
-                    <input 
-                      type="checkbox" 
-                      checked={whatsappAlert}
-                      onChange={(e) => setWhatsappAlert(e.target.checked)}
-                      className="w-4 h-4 accent-nivarra-rose rounded cursor-pointer mt-1"
-                    />
+                    <label className="relative flex items-center cursor-pointer select-none mt-1">
+                      <input 
+                        type="checkbox" 
+                        checked={whatsappAlert}
+                        onChange={(e) => setWhatsappAlert(e.target.checked)}
+                        className="sr-only"
+                      />
+                      <div 
+                        className="w-4 h-4 flex items-center justify-center shrink-0 transition-all"
+                        style={{
+                          borderRadius: '6px',
+                          border: whatsappAlert ? '1.5px solid transparent' : '1.5px solid var(--nivarra-border, rgba(155, 132, 196, 0.2))',
+                          backgroundColor: whatsappAlert ? '#5BAF97' : 'transparent', // green for wellness logging
+                        }}
+                      >
+                        {whatsappAlert && (
+                          <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M5 12l5 5l10 -10" />
+                          </svg>
+                        )}
+                      </div>
+                    </label>
                   </div>
 
                   {/* Smart Alerts */}
@@ -777,12 +905,28 @@ export default function SettingsPage() {
                       <h4 className="text-xs font-bold text-nivarra-text-primary">Anxiety &amp; Thermal Flash Alarms</h4>
                       <p className="text-[10px] text-nivarra-text-secondary">Sends soothing breathing advice immediately to your dashboard or wearable device upon detecting temperature elevation peaks.</p>
                     </div>
-                    <input 
-                      type="checkbox" 
-                      checked={hotFlashAlert}
-                      onChange={(e) => setHotFlashAlert(e.target.checked)}
-                      className="w-4 h-4 accent-nivarra-rose rounded cursor-pointer mt-1"
-                    />
+                    <label className="relative flex items-center cursor-pointer select-none mt-1">
+                      <input 
+                        type="checkbox" 
+                        checked={hotFlashAlert}
+                        onChange={(e) => setHotFlashAlert(e.target.checked)}
+                        className="sr-only"
+                      />
+                      <div 
+                        className="w-4 h-4 flex items-center justify-center shrink-0 transition-all"
+                        style={{
+                          borderRadius: '6px',
+                          border: hotFlashAlert ? '1.5px solid transparent' : '1.5px solid var(--nivarra-border, rgba(155, 132, 196, 0.2))',
+                          backgroundColor: hotFlashAlert ? '#F59E0B' : 'transparent', // amber for medical flags
+                        }}
+                      >
+                        {hotFlashAlert && (
+                          <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M5 12l5 5l10 -10" />
+                          </svg>
+                        )}
+                      </div>
+                    </label>
                   </div>
 
                   {/* Weekly Report */}
@@ -791,12 +935,28 @@ export default function SettingsPage() {
                       <h4 className="text-xs font-bold text-nivarra-text-primary">Weekly Wellness Report Summary</h4>
                       <p className="text-[10px] text-nivarra-text-secondary">Request an integrated report summarizing temperature parameters, rest, and wellness logs emailed directly to you.</p>
                     </div>
-                    <input 
-                      type="checkbox" 
-                      checked={logNudge}
-                      onChange={(e) => setLogNudge(e.target.checked)}
-                      className="w-4 h-4 accent-nivarra-rose rounded cursor-pointer mt-1"
-                    />
+                    <label className="relative flex items-center cursor-pointer select-none mt-1">
+                      <input 
+                        type="checkbox" 
+                        checked={logNudge}
+                        onChange={(e) => setLogNudge(e.target.checked)}
+                        className="sr-only"
+                      />
+                      <div 
+                        className="w-4 h-4 flex items-center justify-center shrink-0 transition-all"
+                        style={{
+                          borderRadius: '6px',
+                          border: logNudge ? '1.5px solid transparent' : '1.5px solid var(--nivarra-border, rgba(155, 132, 196, 0.2))',
+                          backgroundColor: logNudge ? '#C4789E' : 'transparent', // pink for wellness report
+                        }}
+                      >
+                        {logNudge && (
+                          <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M5 12l5 5l10 -10" />
+                          </svg>
+                        )}
+                      </div>
+                    </label>
                   </div>
 
                 </div>
@@ -873,12 +1033,28 @@ export default function SettingsPage() {
                 </div>
 
                 <div className="flex items-start gap-3 p-4 bg-rose-50/10 border border-nivarra-border rounded-xl mt-4">
-                  <input 
-                    type="checkbox" 
-                    checked={forwardThermalReport}
-                    onChange={(e) => setForwardThermalReport(e.target.checked)}
-                    className="w-4 h-4 accent-nivarra-rose rounded cursor-pointer mt-0.5 shrink-0"
-                  />
+                  <label className="relative flex items-center cursor-pointer select-none mt-0.5 shrink-0">
+                    <input 
+                      type="checkbox" 
+                      checked={forwardThermalReport}
+                      onChange={(e) => setForwardThermalReport(e.target.checked)}
+                      className="sr-only"
+                    />
+                    <div 
+                      className="w-4 h-4 flex items-center justify-center shrink-0 transition-all"
+                      style={{
+                        borderRadius: '6px',
+                        border: forwardThermalReport ? '1.5px solid transparent' : '1.5px solid var(--nivarra-border, rgba(155, 132, 196, 0.2))',
+                        backgroundColor: forwardThermalReport ? '#3B82F6' : 'transparent', // blue for caregiver sync
+                      }}
+                    >
+                      {forwardThermalReport && (
+                        <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M5 12l5 5l10 -10" />
+                        </svg>
+                      )}
+                    </div>
+                  </label>
                   <div>
                     <h4 className="text-xs font-bold text-nivarra-text-primary">Direct Doctor Update</h4>
                     <p className="text-[10px] text-nivarra-text-secondary leading-relaxed font-normal">If active symptom thresholds exceed safe parameters for three days consecutively, send a secured medical data report automatically to your caregiver email.</p>
@@ -915,12 +1091,28 @@ export default function SettingsPage() {
                       </h4>
                       <p className="text-[10px] text-nivarra-text-secondary">Locks your physical metrics and individual journal files with client-side keys directly inside the client sandbox memory.</p>
                     </div>
-                    <input 
-                      type="checkbox" 
-                      checked={doubleEncryption}
-                      onChange={(e) => setDoubleEncryption(e.target.checked)}
-                      className="w-4 h-4 accent-nivarra-rose rounded cursor-pointer mt-1"
-                    />
+                    <label className="relative flex items-center cursor-pointer select-none mt-1">
+                      <input 
+                        type="checkbox" 
+                        checked={doubleEncryption}
+                        onChange={(e) => setDoubleEncryption(e.target.checked)}
+                        className="sr-only"
+                      />
+                      <div 
+                        className="w-4 h-4 flex items-center justify-center shrink-0 transition-all"
+                        style={{
+                          borderRadius: '6px',
+                          border: doubleEncryption ? '1.5px solid transparent' : '1.5px solid var(--nivarra-border, rgba(155, 132, 196, 0.2))',
+                          backgroundColor: doubleEncryption ? '#5BAF97' : 'transparent', // green for encryption/security lock
+                        }}
+                      >
+                        {doubleEncryption && (
+                          <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M5 12l5 5l10 -10" />
+                          </svg>
+                        )}
+                      </div>
+                    </label>
                   </div>
 
                   <div className="flex items-start justify-between p-4 bg-nivarra-base rounded-xl border border-nivarra-border">
@@ -931,12 +1123,28 @@ export default function SettingsPage() {
                       </h4>
                       <p className="text-[10px] text-nivarra-text-secondary">Prompts verification checks before mounting journal archives to maintain private access in shared home environments.</p>
                     </div>
-                    <input 
-                      type="checkbox" 
-                      checked={appBiometricPin}
-                      onChange={(e) => setAppBiometricPin(e.target.checked)}
-                      className="w-4 h-4 accent-nivarra-rose rounded cursor-pointer mt-1"
-                    />
+                    <label className="relative flex items-center cursor-pointer select-none mt-1">
+                      <input 
+                        type="checkbox" 
+                        checked={appBiometricPin}
+                        onChange={(e) => setAppBiometricPin(e.target.checked)}
+                        className="sr-only"
+                      />
+                      <div 
+                        className="w-4 h-4 flex items-center justify-center shrink-0 transition-all"
+                        style={{
+                          borderRadius: '6px',
+                          border: appBiometricPin ? '1.5px solid transparent' : '1.5px solid var(--nivarra-border, rgba(155, 132, 196, 0.2))',
+                          backgroundColor: appBiometricPin ? '#5BAF97' : 'transparent', // green for privacy locks
+                        }}
+                      >
+                        {appBiometricPin && (
+                          <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M5 12l5 5l10 -10" />
+                          </svg>
+                        )}
+                      </div>
+                    </label>
                   </div>
                 </div>
 

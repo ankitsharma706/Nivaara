@@ -307,10 +307,16 @@ export default function LandingPage({ onUnlock }: LandingPageProps) {
         <div className="flex items-center gap-2.5 shrink-0 select-none">
           <OnboardingWellness className="w-8 h-8 shrink-0" />
           <div className="flex flex-col items-start justify-center leading-none">
-            <span className="font-extrabold text-sm tracking-tight text-nivarra-rose uppercase">
+            <span 
+              className="font-extrabold text-sm tracking-tight uppercase"
+              style={{ color: darkMode ? '#FFFFFF' : '#111110' }}
+            >
               NIVARRA
             </span>
-            <span className="text-[8px] tracking-wider uppercase text-[#C4789E] font-bold mt-1 whitespace-nowrap">
+            <span 
+              className="text-[8px] tracking-wider uppercase font-bold mt-1 whitespace-nowrap"
+              style={{ color: '#E8A94A' }}
+            >
               Care Beyond The Pause
             </span>
           </div>
@@ -581,7 +587,7 @@ export default function LandingPage({ onUnlock }: LandingPageProps) {
                 <div>
                   <h4 className="text-sm font-bold text-nivarra-text-primary">Dr. Anjali Deshmukh</h4>
                   <p className="text-xs text-[#5BAF97] font-semibold">Consultant Gynaecologist</p>
-                  <p className="text-[10px] text-nivarra-text-muted mt-0.5">22 Yrs Experience • MD, OBGYN</p>
+                  <p className="text-[10px] text-nivarra-text-muted mt-0.5">22 Yrs Experience / MD, OBGYN</p>
                 </div>
               </div>
               <p className="text-xs text-nivarra-text-secondary mt-4 leading-relaxed font-normal">
@@ -599,7 +605,7 @@ export default function LandingPage({ onUnlock }: LandingPageProps) {
                 <div>
                   <h4 className="text-sm font-bold text-nivarra-text-primary">Mrs. Suman Rao</h4>
                   <p className="text-xs text-[#9B84C4] font-semibold">Menopause Diet Consultant</p>
-                  <p className="text-[10px] text-nivarra-text-muted mt-0.5">14 Yrs Experience • M.Sc. Clinical Nutrition</p>
+                  <p className="text-[10px] text-nivarra-text-muted mt-0.5">14 Yrs Experience / M.Sc. Clinical Nutrition</p>
                 </div>
               </div>
               <p className="text-xs text-nivarra-text-secondary mt-4 leading-relaxed font-normal">
@@ -617,7 +623,7 @@ export default function LandingPage({ onUnlock }: LandingPageProps) {
                 <div>
                   <h4 className="text-sm font-bold text-nivarra-text-primary">Dr. Meera Vasudevan</h4>
                   <p className="text-xs text-nivarra-rose font-semibold">Integrated Ayurveda Expert</p>
-                  <p className="text-[10px] text-nivarra-text-muted mt-0.5">18 Yrs Experience • BAMS, Ayurveda Medicine</p>
+                  <p className="text-[10px] text-nivarra-text-muted mt-0.5">18 Yrs Experience / BAMS, Ayurveda Medicine</p>
                 </div>
               </div>
               <p className="text-xs text-nivarra-text-secondary mt-4 leading-relaxed font-normal">
@@ -783,13 +789,29 @@ export default function LandingPage({ onUnlock }: LandingPageProps) {
                 </div>
 
                 <div className="flex items-start gap-2.5">
-                  <input 
-                    type="checkbox"
-                    id="featurecheck"
-                    checked={permissionCheck}
-                    onChange={(e) => setPermissionCheck(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 rounded border-slate-300 focus:ring-0 text-[#5BAF97] accent-[#5BAF97] cursor-pointer"
-                  />
+                  <label htmlFor="featurecheck" className="relative flex items-center cursor-pointer select-none mt-0.5 shrink-0">
+                    <input 
+                      type="checkbox"
+                      id="featurecheck"
+                      checked={permissionCheck}
+                      onChange={(e) => setPermissionCheck(e.target.checked)}
+                      className="sr-only"
+                    />
+                    <div 
+                      className="w-4 h-4 flex items-center justify-center shrink-0 transition-all"
+                      style={{
+                        borderRadius: '6px',
+                        border: permissionCheck ? '1.5px solid transparent' : '1.5px solid var(--nivarra-border, rgba(155, 132, 196, 0.2))',
+                        backgroundColor: permissionCheck ? '#5BAF97' : 'transparent',
+                      }}
+                    >
+                      {permissionCheck && (
+                        <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M5 12l5 5l10 -10" />
+                        </svg>
+                      )}
+                    </div>
+                  </label>
                   <label htmlFor="featurecheck" className="text-xs text-nivarra-text-secondary select-none font-normal cursor-pointer leading-relaxed">
                     Permission to Feature Story: I authorize Nivarra to share my story anonymously inside the Sister Circle to inspire other women.
                   </label>
@@ -997,7 +1019,12 @@ export default function LandingPage({ onUnlock }: LandingPageProps) {
         <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 mb-10 text-left">
           
           <div className="space-y-3">
-            <span className="font-extrabold text-lg text-nivarra-text-primary tracking-tight select-none uppercase">NIVARRA</span>
+            <span 
+              className="font-extrabold text-lg tracking-tight select-none uppercase"
+              style={{ color: darkMode ? '#FFFFFF' : '#111110' }}
+            >
+              NIVARRA
+            </span>
             <p className="text-xs text-nivarra-text-secondary leading-relaxed font-normal">
               A clinical, traditional Ayurvedic menopause recovery companion built securely for the Indian woman.
             </p>
@@ -1070,9 +1097,9 @@ export default function LandingPage({ onUnlock }: LandingPageProps) {
               {t("helpline.contact")}: <strong className="text-amber-600 font-bold font-mono tracking-wide">{t('helpline.ph')}</strong>
             </span>
             <div className="hidden sm:flex items-center gap-2 text-[10px] text-nivarra-text-secondary font-medium font-mono">
-              <span className="hidden md:inline text-slate-300">•</span>
+              <span className="hidden md:inline text-slate-300">/</span>
               <span>Available 24/7</span>
-              <span className="text-slate-300">•</span>
+              <span className="text-slate-300">/</span>
               <span className="text-emerald-600 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded">Absolute Privacy</span>
             </div>
           </div>

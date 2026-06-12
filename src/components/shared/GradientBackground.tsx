@@ -88,7 +88,7 @@ export default function GradientBackground({ isFullHeight = true }: { isFullHeig
         backgroundImage: activeGradients[index],
         height: isFullHeight ? '100vh' : '100%',
         width: '100%',
-        position: 'fixed',
+        position: isFullHeight ? 'fixed' : 'absolute',
         left: 0,
         top: 0
       }}

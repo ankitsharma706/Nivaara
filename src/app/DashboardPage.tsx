@@ -62,7 +62,7 @@ export default function DashboardPage() {
     <div className="space-y-6 w-full pb-12 animate-fade-in text-nivarra-text-primary">
       
       {/* HEADER CARD - greeting and ritual CTA */}
-      <div className="bg-nivarra-surface border border-nivarra-border/50 rounded-3xl shadow-card p-6 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+      <div className="bg-nivarra-surface border border-nivarra-border dark:border-transparent backdrop-blur-md rounded-3xl shadow-card p-6 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div className="max-w-2xl">
           <h1 className="font-sans text-3xl font-bold text-nivarra-text-primary mb-2">
             Welcome, {user.display_name}
@@ -83,7 +83,7 @@ export default function DashboardPage() {
       {/* QUICK SUPPORT SHORTCUTS & UPCOMING SESSIONS */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left widget (Upcoming Sessions / My Sessions) */}
-        <div className="bg-nivarra-surface border border-nivarra-border/50 rounded-3xl p-6 shadow-card lg:col-span-7 flex flex-col justify-between">
+        <div className="bg-nivarra-surface border border-nivarra-border dark:border-transparent backdrop-blur-md rounded-3xl p-6 shadow-card lg:col-span-7 flex flex-col justify-between">
           <div>
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-md font-bold text-nivarra-text-primary flex items-center gap-2">
@@ -97,7 +97,7 @@ export default function DashboardPage() {
 
             {upcomingBookings.length === 0 ? (
               <div className="py-6 flex flex-col items-center text-center justify-center space-y-3">
-                <div className="w-10 h-10 rounded-full bg-[#5BAF97]/10 flex items-center justify-center text-[#5BAF97]">
+                <div className="w-10 h-10 rounded-full bg-[#5BAF97]/10 dark:bg-nivarra-surface-raised flex items-center justify-center text-[#5BAF97]">
                   <Video size={18} />
                 </div>
                 <div>
@@ -150,7 +150,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Right widget (Supportive Care Contacts / Quick Shortcuts) */}
-        <div className="bg-nivarra-surface border border-nivarra-border/50 rounded-3xl p-6 shadow-card lg:col-span-5 flex flex-col justify-between font-sans">
+        <div className="bg-nivarra-surface border border-nivarra-border dark:border-transparent backdrop-blur-md rounded-3xl p-6 shadow-card lg:col-span-5 flex flex-col justify-between font-sans">
           <div>
             <h2 className="text-md font-bold text-nivarra-text-primary flex items-center gap-2 mb-4">
               <Headphones size={16} className="text-[#C4789E]" />
@@ -162,7 +162,7 @@ export default function DashboardPage() {
                 onClick={() => navigate('/community?tab=expert')}
                 className="bg-nivarra-base hover:border-[#5BAF97]/25 border border-nivarra-border p-3 rounded-2xl flex flex-col items-center text-center justify-center transition-all cursor-pointer group"
               >
-                <div className="w-8 h-8 rounded-full bg-[#5BAF97]/10 flex items-center justify-center text-[#5BAF97] mb-2 group-hover:scale-105 transition-transform">
+                <div className="w-8 h-8 rounded-full bg-[#5BAF97]/10 dark:bg-nivarra-surface-raised flex items-center justify-center text-[#5BAF97] mb-2 group-hover:scale-105 transition-transform">
                   <Calendar size={14} />
                 </div>
                 <span className="text-xs font-bold text-nivarra-text-primary">Book Session</span>
@@ -173,7 +173,7 @@ export default function DashboardPage() {
                 onClick={() => navigate('/community?tab=expert&action=ask')}
                 className="bg-nivarra-base hover:border-nivarra-rose/25 border border-nivarra-border p-3 rounded-2xl flex flex-col items-center text-center justify-center transition-all cursor-pointer group"
               >
-                <div className="w-8 h-8 rounded-full bg-nivarra-rose/10 flex items-center justify-center text-nivarra-rose mb-2 group-hover:scale-105 transition-transform">
+                <div className="w-8 h-8 rounded-full bg-nivarra-rose/10 dark:bg-nivarra-surface-raised flex items-center justify-center text-nivarra-rose mb-2 group-hover:scale-105 transition-transform">
                   <MessageSquare size={14} />
                 </div>
                 <span className="text-xs font-bold text-nivarra-text-primary">Ask Expert</span>
@@ -184,7 +184,7 @@ export default function DashboardPage() {
                 onClick={() => navigate('/community?tab=expert&action=history')}
                 className="bg-nivarra-base hover:border-[#5BAF97]/25 border border-nivarra-border p-3 rounded-2xl flex flex-col items-center text-center justify-center transition-all cursor-pointer group"
               >
-                <div className="w-8 h-8 rounded-full bg-indigo-500/10 flex items-center justify-center text-indigo-500 mb-2 group-hover:scale-105 transition-transform">
+                <div className="w-8 h-8 rounded-full bg-indigo-500/10 dark:bg-nivarra-surface-raised flex items-center justify-center text-indigo-500 mb-2 group-hover:scale-105 transition-transform">
                   <Video size={14} />
                 </div>
                 <span className="text-xs font-bold text-nivarra-text-primary">My Schedule</span>
@@ -195,7 +195,7 @@ export default function DashboardPage() {
                 onClick={() => navigate('/community?tab=expert&action=ask')}
                 className="bg-nivarra-base hover:border-nivarra-rose/25 border border-nivarra-border p-3 rounded-2xl flex flex-col items-center text-center justify-center transition-all cursor-pointer group"
               >
-                <div className="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-500 mb-2 group-hover:scale-105 transition-transform">
+                <div className="w-8 h-8 rounded-full bg-amber-500/10 dark:bg-nivarra-surface-raised flex items-center justify-center text-amber-500 mb-2 group-hover:scale-105 transition-transform">
                   <Headphones size={14} />
                 </div>
                 <span className="text-xs font-bold text-nivarra-text-primary">Contact Support</span>
@@ -210,7 +210,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         
         {/* HARMONY SCORE CARD */}
-        <div className="bg-nivarra-surface rounded-3xl border border-nivarra-border/50 p-6 shadow-card hover:border-nivarra-rose/20 transition-all flex flex-col justify-between">
+        <div className="bg-nivarra-surface border border-nivarra-border dark:border-transparent backdrop-blur-md rounded-3xl p-6 shadow-card hover:border-nivarra-rose/20 transition-all flex flex-col justify-between">
           <div>
             <span className="text-[10px] font-bold tracking-widest text-[#C4789E] uppercase block mb-4">
               {t('dashboard.tracker.harmony')}
@@ -246,7 +246,7 @@ export default function DashboardPage() {
         </div>
 
         {/* REST AVERAGE CARD */}
-        <div className="bg-nivarra-surface rounded-3xl border border-nivarra-border/50 p-6 shadow-card hover:border-nivarra-rose/20 transition-all flex flex-col justify-between">
+        <div className="bg-nivarra-surface border border-nivarra-border dark:border-transparent backdrop-blur-md rounded-3xl p-6 shadow-card hover:border-nivarra-rose/20 transition-all flex flex-col justify-between">
           <div>
             <span className="text-[10px] font-bold tracking-widest text-nivarra-text-secondary uppercase block mb-4">
               {t('dashboard.tracker.rest')}
@@ -266,7 +266,7 @@ export default function DashboardPage() {
         </div>
 
         {/* HYDRATION DRINK CARD */}
-        <div className="bg-nivarra-surface rounded-3xl border border-nivarra-border/50 p-6 shadow-card hover:border-nivarra-rose/20 transition-all flex flex-col justify-between">
+        <div className="bg-nivarra-surface border border-nivarra-border dark:border-transparent backdrop-blur-md rounded-3xl p-6 shadow-card hover:border-nivarra-rose/20 transition-all flex flex-col justify-between">
           <div>
             <span className="text-[10px] font-bold tracking-widest text-nivarra-text-secondary uppercase block mb-4">
               {t('dashboard.tracker.hydration')}
@@ -305,7 +305,7 @@ export default function DashboardPage() {
         </div>
 
         {/* MOVEMENT TRACKER */}
-        <div className="bg-nivarra-surface rounded-3xl border border-nivarra-border/50 p-6 shadow-card hover:border-nivarra-rose/20 transition-all flex flex-col justify-between">
+        <div className="bg-nivarra-surface border border-nivarra-border dark:border-transparent backdrop-blur-md rounded-3xl p-6 shadow-card hover:border-nivarra-rose/20 transition-all flex flex-col justify-between">
           <div>
             <span className="text-[10px] font-bold tracking-widest text-nivarra-text-secondary uppercase block mb-4">
               {t('dashboard.tracker.movement')}
@@ -331,7 +331,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Recharts Area Curve mapping Harmony Score changes */}
-        <div className="bg-nivarra-surface rounded-3xl border border-nivarra-border/50 p-6 shadow-card lg:col-span-2 flex flex-col">
+        <div className="bg-nivarra-surface border border-nivarra-border dark:border-transparent backdrop-blur-md rounded-3xl p-6 shadow-card lg:col-span-2 flex flex-col">
           <div className="flex justify-between items-center mb-6">
             <span className="text-[10px] font-bold tracking-widest text-[#C4789E] uppercase">
               Harmony Score Trend
@@ -441,7 +441,7 @@ export default function DashboardPage() {
       {/* RITUAL MODAL CONTROL */}
       {isRitualModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-md">
-          <div className="bg-nivarra-surface rounded-3xl p-6 md:p-8 max-w-md w-full shadow-modal border border-nivarra-border/20 relative text-nivarra-text-primary">
+          <div className="bg-white/75 dark:bg-[#131219]/75 border border-white/60 dark:border-white/10 backdrop-blur-xl rounded-3xl p-6 md:p-8 max-w-md w-full shadow-modal relative text-nivarra-text-primary">
             <button 
               onClick={() => setIsRitualModalOpen(false)}
               className="absolute top-4 right-4 text-nivarra-text-muted hover:text-nivarra-text-primary text-xl font-bold cursor-pointer bg-transparent border-none"

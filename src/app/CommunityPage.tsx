@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useThemeLanguage } from '../lib/ThemeLanguageContext';
 import { dbStore } from '../lib/dbStore';
@@ -266,27 +267,70 @@ export default function CommunityPage() {
         </div>
 
         {/* Dynamic Tab Switchers */}
-        <div className="flex bg-nivarra-base p-1 rounded-full border border-nivarra-border overflow-hidden shrink-0 self-stretch sm:self-auto justify-center">
-          <button 
-            onClick={() => {
-              setActiveTab('circles');
-              setSearchParams({});
+        <div className="w-full lg:w-auto overflow-x-auto scrollbar-none shrink-0" style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
+          <div 
+            className="inline-flex items-center"
+            style={{
+              background: 'var(--surface, #FFFFFF)',
+              border: '1px solid rgba(91, 175, 151, 0.2)',
+              borderRadius: '9999px',
+              padding: '4px',
+              gap: '2px',
+              whiteSpace: 'nowrap'
             }}
-            className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer border-none flex items-center gap-1.5 ${activeTab === 'circles' ? 'bg-[#5BAF97] text-white shadow-xs' : 'text-nivarra-text-secondary hover:text-nivarra-text-primary'}`}
           >
-            <Users size={14} />
-            <span>Sister Circles Forum</span>
-          </button>
-          <button 
-            onClick={() => {
-              setActiveTab('expert');
-              setSearchParams({ tab: 'expert' });
-            }}
-            className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer border-none flex items-center gap-1.5 ${activeTab === 'expert' ? 'bg-[#5BAF97] text-white shadow-xs' : 'text-nivarra-text-secondary hover:text-nivarra-text-primary'}`}
-          >
-            <Stethoscope size={14} />
-            <span>Expert Support</span>
-          </button>
+            {[
+              { id: 'circles', label: 'Sister Circles Forum', icon: Users },
+              { id: 'expert', label: 'Expert Support', icon: Stethoscope }
+            ].map(tb => {
+              const isActive = activeTab === tb.id;
+              const IconComponent = tb.icon;
+              return (
+                <button
+                  id={`community-tab-${tb.id}`}
+                  key={tb.id}
+                  onClick={() => {
+                    setActiveTab(tb.id as any);
+                    if (tb.id === 'circles') {
+                      setSearchParams({});
+                    } else {
+                      setSearchParams({ tab: 'expert' });
+                    }
+                  }}
+                  className="relative flex items-center justify-center gap-1.5 cursor-pointer border-none select-none"
+                  style={{
+                    padding: '8px 20px',
+                    borderRadius: '9999px',
+                    fontSize: '14px',
+                    fontWeight: isActive ? 500 : 400,
+                    color: isActive ? '#FFFFFF' : 'var(--nivarra-text-secondary, #6B6578)',
+                    transition: 'color 200ms ease',
+                    background: 'transparent',
+                    outline: 'none'
+                  }}
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId="community-tab-indicator"
+                      className="absolute inset-0"
+                      style={{
+                        background: '#5BAF97',
+                        borderRadius: '9999px',
+                        zIndex: 0
+                      }}
+                      transition={{
+                        type: 'spring',
+                        stiffness: 400,
+                        damping: 35
+                      }}
+                    />
+                  )}
+                  <IconComponent size={14} className="relative z-10" />
+                  <span className="relative z-10">{tb.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 

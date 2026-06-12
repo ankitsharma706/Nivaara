@@ -602,7 +602,7 @@ export default function PlusPage() {
                       type="text"
                       value={newConditionInput}
                       onChange={(e) => setNewConditionInput(e.target.value)}
-                      placeholder="e.g. Hypertension, PCOS..."
+                      placeholder="e.g. Hypertension, PMOS..."
                       className="flex-1 bg-nivarra-base text-xs font-semibold px-3 py-1.5 rounded-xl border border-nivarra-border outline-none"
                     />
                     <button 
@@ -1350,36 +1350,33 @@ export default clerkMiddleware((auth, req) => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block pb-1 border-b border-slate-200">ACTIVE CONDITIONS &amp; SYMPTOMS</span>
-                  <div className="space-y-1 mt-2 text-xs">
+                  <div className="flex flex-wrap gap-1.5 mt-2">
                     {conditionsList.map((cond, index) => (
-                      <div key={index} className="flex items-center gap-1.5 font-bold text-slate-800">
-                        <span className="text-slate-500">•</span>
-                        <span>{cond}</span>
-                      </div>
+                      <span key={index} className="bg-slate-100 text-slate-800 text-[10px] px-2.5 py-1 rounded-md font-bold tracking-tight">
+                        {cond}
+                      </span>
                     ))}
                     {customCondition && (
-                      <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                        <span className="text-slate-500">•</span>
-                        <span>{customCondition} (Other)</span>
-                      </div>
+                      <span className="bg-slate-100 text-slate-800 text-[10px] px-2.5 py-1 rounded-md font-bold tracking-tight">
+                        {customCondition} (Other)
+                      </span>
                     )}
                     {conditionsList.length === 0 && !customCondition && (
-                      <span className="text-slate-400 block italic">No chronic medical conditions recorded.</span>
+                      <span className="text-slate-400 text-xs block italic">No chronic medical conditions recorded.</span>
                     )}
                   </div>
                 </div>
 
                 <div>
                   <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block pb-1 border-b border-slate-200">IMMUNOLOGICAL SENSITIVITIES</span>
-                  <div className="space-y-1 mt-2 text-xs">
+                  <div className="flex flex-wrap gap-1.5 mt-2">
                     {allergiesList.map((alg, index) => (
-                      <div key={index} className="flex items-center gap-1.5 font-bold text-slate-800">
-                        <span className="text-[#E8A94A]">•</span>
-                        <span>{alg}</span>
-                      </div>
+                      <span key={index} className="bg-amber-50 text-amber-800 border border-amber-100 text-[10px] px-2.5 py-1 rounded-md font-bold tracking-tight">
+                        {alg}
+                      </span>
                     ))}
                     {allergiesList.length === 0 && (
-                      <span className="text-slate-400 block italic">No active medication or external allergies recorded.</span>
+                      <span className="text-slate-400 text-xs block italic">No active medication or external allergies recorded.</span>
                     )}
                   </div>
                 </div>
@@ -1427,7 +1424,7 @@ export default clerkMiddleware((auth, req) => {
                 <strong>Verified Uploaded Scans on Vault ({uploadedDocs.length}):</strong>
                 <div className="grid grid-cols-3 gap-2 mt-1">
                   {uploadedDocs.map(d => (
-                    <span key={d.id} className="text-slate-700 font-medium block overflow-hidden text-ellipsis whitespace-nowrap">• {d.name}</span>
+                    <span key={d.id} className="text-slate-700 bg-white border border-slate-200 p-1 px-2.5 rounded font-medium block overflow-hidden text-ellipsis whitespace-nowrap">{d.name}</span>
                   ))}
                   {uploadedDocs.length === 0 && <span>No documents registered.</span>}
                 </div>
@@ -1435,7 +1432,7 @@ export default clerkMiddleware((auth, req) => {
 
               {/* Clinical declaration footer */}
               <div className="border-t border-slate-200 pt-4 mt-6 text-center text-[9px] text-slate-400 leading-relaxed font-medium">
-                <p>Nivarra Menopause Wellness System • Authorized Patient Summary Report</p>
+                <p>Nivarra Menopause Wellness System / Authorized Patient Summary Report</p>
                 <p className="mt-1">
                   This document serves purely as an informational, patient-consented health overview. It does not replace hands-on medical diagnosis by a registered gynaecologist. Secured inside client cache memory parameters.
                 </p>

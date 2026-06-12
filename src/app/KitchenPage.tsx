@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react';
 import { useThemeLanguage } from '../lib/ThemeLanguageContext';
+import { Sparkle } from 'phosphor-react';
 import { 
   ChefHat, Sparkles, Clock, Check, Heart, 
   ChevronRight, ArrowLeft, RefreshCw, Star 
@@ -209,8 +210,9 @@ export default function KitchenPage() {
               </div>
 
               {completedSteps.length === selectedRecipe.instructions.length && (
-                <div className="bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 p-4 rounded-xl font-bold text-xs text-center border border-emerald-500/30 animate-pulse">
-                  🎉 Formula fully prepared according to Satvik wellness guidelines!
+                <div className="bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 p-4 rounded-xl font-bold text-xs text-center border border-emerald-500/30 animate-pulse flex items-center justify-center gap-1.5">
+                  <Sparkle size={20} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span>Formula fully prepared according to Satvik wellness guidelines!</span>
                 </div>
               )}
             </div>
