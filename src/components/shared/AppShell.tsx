@@ -983,10 +983,17 @@ export default function AppShell({ onLogout }: AppShellProps) {
                   {/* Option 3: Emergency Helpline Contact */}
                   <button
                     onClick={() => setSupportStep('emergency_confirm')}
-                    className="w-full text-left p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/20 hover:bg-amber-100/50 dark:hover:bg-amber-950/40 border border-amber-200 dark:border-amber-900/40 transition-colors flex items-center gap-3 cursor-pointer"
+                    className="w-full text-left p-3.5 rounded-2xl transition-all flex items-center gap-3 cursor-pointer hover:brightness-105 active:scale-[0.99]"
+                    style={{
+                      background: 'rgba(186, 117, 23, 0.08)',
+                      border: '1.5px solid rgba(186, 117, 23, 0.4)'
+                    }}
                   >
-                    <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
-                      <Phone size={18} weight="bold" />
+                    <div 
+                      className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: 'rgba(186, 117, 23, 0.15)' }}
+                    >
+                      <Phone size={18} weight="bold" style={{ color: 'rgb(186, 117, 23)', opacity: 1 }} />
                     </div>
                     <div>
                       <span className="text-xs font-bold text-nivarra-text-primary block">Speak With a Health Advisor</span>
