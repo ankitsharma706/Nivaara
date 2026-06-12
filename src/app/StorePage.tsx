@@ -941,7 +941,16 @@ export function StorePage() {
           <div className="flex flex-col lg:flex-row gap-6 items-start w-full">
             
             {/* COLLAPSIBLE SIDEBAR FILTER DECK (STIKY ON DESKTOP) */}
-            <aside id="sticky-filter-sidebar" className="hidden lg:block w-[280px] shrink-0 sticky top-24 bg-nivarra-surface-raised p-5 border border-nivarra-border divide-y divide-nivarra-border divide-solid" style={{ borderRadius: '0px' }}>
+            <aside 
+              id="sticky-filter-sidebar" 
+              className="hidden lg:block w-[280px] shrink-0 sticky top-24 bg-nivarra-surface-raised p-5 border border-nivarra-border divide-y divide-nivarra-border divide-solid scrollbar-thin select-none" 
+              style={{ 
+                borderRadius: '0px', 
+                maxHeight: 'calc(100vh - 120px)', 
+                overflowY: 'auto', 
+                WebkitOverflowScrolling: 'touch' 
+              }}
+            >
               
               {/* SIDEBAR HEADER */}
               <div className="flex items-center justify-between pb-4">
@@ -1232,7 +1241,15 @@ export function StorePage() {
               </div>
 
               {/* TABLET HORIZONTAL FILTER CHIP STRIP */}
-              <div className="lg:hidden w-full overflow-x-auto scrollbar-none pb-3 shrink-0" style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
+              <div 
+                className="lg:hidden w-full overflow-x-auto scrollbar-none pb-3 shrink-0" 
+                style={{ 
+                  msOverflowStyle: 'none', 
+                  scrollbarWidth: 'none',
+                  WebkitOverflowScrolling: 'touch',
+                  scrollBehavior: 'smooth'
+                }}
+              >
                 <div 
                   className="inline-flex items-center"
                   style={{
@@ -1418,7 +1435,7 @@ export function StorePage() {
                                   id={`btn-add-to-cart-${prod.id}`}
                                   type="button"
                                   onClick={() => handleAddToCart(prod)}
-                                  className="flex-1 bg-transparent hover:bg-slate-50 dark:hover:bg-[#1C1B24] border border-nivarra-border text-nivarra-text-primary text-[11px] font-bold rounded-xl transition-all h-[44px] flex items-center justify-center text-center cursor-pointer select-none"
+                                  className="flex-1 bg-nivarra-rose/10 hover:bg-nivarra-rose/20 dark:bg-nivarra-rose/15 dark:hover:bg-nivarra-rose/25 border border-nivarra-rose/25 text-nivarra-rose text-[11px] font-extrabold rounded-xl transition-all h-[44px] flex items-center justify-center text-center cursor-pointer select-none"
                                 >
                                   Add to Cart
                                 </button>
@@ -1519,19 +1536,21 @@ export function StorePage() {
         <div className="fixed inset-0 z-40 flex justify-end bg-black/45 backdrop-blur-xs animate-fade-in">
           <div className="bg-nivarra-surface w-full max-w-md h-full shadow-2xl border-l border-nivarra-border/20 flex flex-col justify-between p-6 md:p-8 animate-slide-in relative text-left">
             
-            {/* Clear Button */}
-            <button 
-              onClick={handleCloseCart}
-              className="absolute top-6 right-6 text-nivarra-text-secondary hover:text-nivarra-text-primary p-1.5 rounded-lg hover:bg-nivarra-base focus:outline-none focus:ring-1 focus:ring-[#C4789E] font-bold cursor-pointer border-none bg-transparent hover:scale-110 transition-transform"
-              title="Close cart"
-            >
-              <X size={20} />
-            </button>
-
-            {/* Header */}
-            <div className="text-center pt-8 border-b border-nivarra-border pb-4">
-              <span className="text-[10px] font-black tracking-wider text-nivarra-rose uppercase block mb-1">SECURE VERIFIED REMITTANCE</span>
-              <h3 className="text-base md:text-lg text-nivarra-text-primary font-black">Your Cart</h3>
+            {/* Header with Close Pill */}
+            <div className="flex items-center justify-between border-b border-nivarra-border pb-4 pt-2">
+              <div className="text-left">
+                <span className="text-[9px] font-black tracking-widest text-[#C4789E] uppercase block mb-0.5 select-none">SECURE VERIFIED REMITTANCE</span>
+                <h3 className="text-base md:text-lg text-nivarra-text-primary font-black">Your Cart</h3>
+              </div>
+              
+              <button 
+                onClick={handleCloseCart}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-nivarra-base hover:bg-nivarra-rose/15 text-nivarra-text-secondary hover:text-nivarra-rose transition-all cursor-pointer border border-nivarra-border focus:outline-none"
+                title="Close cart"
+              >
+                <span>Exit</span>
+                <X size={14} className="shrink-0" />
+              </button>
             </div>
 
             {checkoutComplete ? (

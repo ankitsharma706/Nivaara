@@ -6,7 +6,7 @@ This repository is optimized for **development sandboxing**, **SaaS scale-up**, 
 
 ---
 
-## 🏗️ Architectural Overview & Integration Matrix
+## Architectural Overview & Integration Matrix
 
 The codebase utilizes a dual-capability architecture designed to run as a single-page full-stack Express+Vite application inside sandboxes, which can be seamlessly migrated/exported to Next.js (App Router). 
 
@@ -20,7 +20,7 @@ All major SaaS integrations are written as **lazy-initialized modules** (`src/li
 
 ---
 
-## 🛠️ Repository File Structure
+## Repository File Structure
 
 ```bash
 ├── server.ts                 # Full-stack backend Express server with Sentry, Redis, and APIs
@@ -53,7 +53,7 @@ All major SaaS integrations are written as **lazy-initialized modules** (`src/li
 
 ---
 
-## 🚀 Native Local Development Setup
+## Native Local Development Setup
 
 ### 1. Prerequisites
 - **Node.js** v18+ 
@@ -87,34 +87,34 @@ npm run build
 
 ---
 
-## 💎 Production Stack Deployment Guide
+## Production Stack Deployment Guide
 
-### 📂 1. Database Setup (Supabase)
+### 1. Database Setup (Supabase)
 1. Setup a free project on [Supabase Console](https://database.new).
 2. Grab your **Supabase URL** and **Anon Secret Key** from Settings -> API.
 3. Open **SQL Editor** in Supabase dashboard and run the code found in:
    `supabase/schema.sql`
    This automatically provisions the clinical tables, sets high-performance indices, and configures Row Level Security (RLS) to restrict unauthorized access.
 
-### 🔐 2. Auths Setup (Clerk)
+### 2. Auths Setup (Clerk)
 1. Initialize an app on the [Clerk Dashboard](https://dashboard.clerk.com).
 2. Toggle **Email** and **Google** under User Management -> Authentication Providers.
 3. Grab your Publishable and Secret Keys and populate:
    `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` & `CLERK_SECRET_KEY`
 
-### 💳 3. Payments Gateway Setup (Razorpay)
+### 3. Payments Gateway Setup (Razorpay)
 1. Sign up on [Razorpay Dashboard](https://dashboard.razorpay.com).
 2. Generate API Keys under Settings -> API Keys (test mode or live mode).
 3. Bind your Key ID to `NEXT_PUBLIC_RAZORPAY_KEY_ID` in your deployment configs.
 
-### 📧 4. Transactional Emails (Resend)
+### 4. Transactional Emails (Resend)
 1. Register on [Resend](https://resend.com) and authenticate your custom domain.
 2. Generate an API Token and bind `RESEND_API_KEY`.
 3. Welcome triggers, support tickets, and checkout invoices will send automatically.
 
 ---
 
-## 🔐 Environment Variables Blueprint
+## Environment Variables Blueprint
 
 Ensure these credentials are fully set in your target hosting environment (Vercel, Cloud Run, Cloudflare):
 
@@ -131,11 +131,11 @@ Ensure these credentials are fully set in your target hosting environment (Verce
 | `UPSTASH_REDIS_REST_URL` | Endpoint for high-speed rate-limiting | `https://...upstash.io` |
 | `UPSTASH_REDIS_REST_TOKEN` | Auth token for Redis serverless commands | `your_token` |
 | `NEXT_PUBLIC_POSTHOG_KEY` | Frontend tracking hook | `phc_...` |
-| `NEXT_PUBLIC_SENTRY_DSN`| Live dashboard error tracing | `https://sentry...` |
+| `NEXT_PUBLIC_SENTRY_DSN`| Live dashboard error tracing | `https://sentry...`|
 
 ---
 
-## 🤝 Clinical Platform Code Standards
+## Clinical Platform Code Standards
 - **Strong Types Only**: All interfaces are defined cleanly in `/src/types/index.ts`. No implicit `any` variables permitted.
 - **Atomic Components**: Avoid monolithic components; sub-widgets are modularly declared.
 - **Accented Themes**: Fully supports high-contrast Light and Dark rendering modes styled elegantly with responsive Tailwind margins.
