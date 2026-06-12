@@ -1,351 +1,132 @@
-# Nivarra: Care Beyond The Pause
+# Nivarra
 
-Nivarra is a digital wellness platform designed to support women navigating perimenopause, menopause, and post-menopause through personalized health tracking, expert guidance, community support, wellness resources, and evidence-informed lifestyle recommendations.
-
-The platform combines health monitoring, educational resources, specialist access, wellness programs, community engagement, and secure medical record management within a single user-centric ecosystem.
+A wellness platform for women navigating menopause. Built to fill a gap that has existed too long.
 
 ---
 
-## Vision
+## What this is
 
-To make menopause support accessible, personalized, stigma-free, and technology-enabled for every woman.
+Nivarra is a digital health and wellness product built specifically for Indian women aged 38 to 65 who are in some stage of menopause. It covers daily health tracking, mental wellness, peer community, specialist access, a curated store, a recipe library, and a learning center — all in one place, without making the user feel like she is filling out a medical form.
 
----
-
-## Core Features
-
-### Wellness Hub
-Track daily health signals and wellness indicators including:
-
-- Pain levels
-- Sleep quality
-- Energy levels
-- Mood tracking
-- Joint comfort
-- Hydration
-- Physical activity
-- Wellness milestones
+The name comes from the Sanskrit word for shelter. That is the intention.
 
 ---
 
-### Mindspace
+## Tech stack
 
-A dedicated mental wellness section providing:
-
-- Guided relaxation exercises
-- Breathing sessions
-- Journaling tools
-- Educational videos
-- Wellness content
-- Personalized recommendations
+Next.js 14 with App Router. TypeScript strict mode. Tailwind CSS with a custom design token system. ShadCN UI as the component primitive layer. Framer Motion for animation. Recharts for data visualisation. Supabase for database and storage. Clerk for authentication. Razorpay for payments. Resend for transactional email. PostHog for analytics. Sentry for error monitoring. Upstash Redis for rate limiting and caching. Pinecone for vector search. OpenAI GPT-4o for the Companion AI feature. Vercel for deployment.
 
 ---
 
-### Community Forum
+## Getting started locally
 
-A safe and moderated space for users to:
-
-- Share experiences
-- Participate in discussions
-- Learn from community stories
-- Connect with others on similar journeys
-
----
-
-### Specialist Support
-
-Users can:
-
-- Browse certified specialists
-- View specialist profiles
-- Book sessions
-- Access consultation history
-- Receive expert guidance
-
----
-
-### Wellness Store
-
-Curated wellness products with:
-
-- Advanced filtering
-- Product ratings
-- Product comparisons
-- Wishlist support
-- Shopping cart
-- Razorpay payments
-
-Categories include:
-
-- Wellness Essentials
-- Sleep Support
-- Nutrition
-- Relaxation
-- Intimate Care
-- Fitness
-
----
-
-### Premium Benefits
-
-Premium users receive access to:
-
-- Specialist consultations
-- Medical reports
-- Health record management
-- Wellness insights
-- Advanced analytics
-- Additional educational resources
-
----
-
-### Medical Reports
-
-Secure health record management including:
-
-- Medical conditions
-- Allergy tracking
-- Medication records
-- Consultation history
-- Wellness trends
-- Downloadable PDF reports
-- Structured JSON exports
-
----
-
-## Accessibility
-
-Nivarra is designed with:
-
-- Responsive layouts
-- Mobile-first experience
-- Keyboard navigation support
-- Dark Mode
-- Light Mode
-- High-contrast interfaces
-- Accessible typography
-
----
-
-## Authentication
-
-Secure authentication powered by:
-
-- Clerk Authentication
-- Google Sign-In
-- Email Login
-- Mobile Number Login
-- Session Management
-
----
-
-## Technology Stack
-
-### Frontend
-
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-- ShadCN UI
-
-### Backend
-
-- Supabase
-- PostgreSQL
-- Row Level Security (RLS)
-
-### Payments
-
-- Razorpay
-
-### Authentication
-
-- Clerk
-- Cloudflare Security
-
-### Communication
-
-- Resend Email API
-
-### Analytics
-
-- PostHog
-
-### Error Monitoring
-
-- Sentry
-
-### Caching
-
-- Upstash Redis
-
-### Vector Database
-
-- Pinecone
-
-### Deployment
-
-- Vercel
-
-### Version Control
-
-- GitHub
-
----
-
-## Security
-
-Nivarra prioritizes privacy and security through:
-
-- End-to-end secure architecture
-- Encrypted sensitive records
-- Protected API routes
-- Role-based access control
-- Audit-friendly data handling
-- Secure file storage
-- Row Level Security policies
-
----
-
-## Design Principles
-
-The platform follows:
-
-- Simplicity over complexity
-- Accessibility-first design
-- Responsive experiences
-- Human-centered language
-- Consistent navigation
-- Theme consistency
-- Wellness-focused visual identity
-
----
-
-## Project Structure
+Clone the repository.
 
 ```bash
-app/
-├── dashboard/
-├── wellness/
-├── mindspace/
-├── community/
-├── store/
-├── premium/
-├── learning/
-├── settings/
-├── api/
-└── auth/
-
-components/
-├── ui/
-├── layouts/
-├── charts/
-├── forms/
-├── navigation/
-└── shared/
-
-lib/
-├── supabase/
-├── clerk/
-├── razorpay/
-├── resend/
-├── posthog/
-├── sentry/
-└── utils/
+git clone https://github.com/your-org/nivarra.git
+cd nivarra
 ```
 
----
-
-## Environment Variables
-
-```env
-# Supabase
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
-
-# Clerk
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
-CLERK_SECRET_KEY=
-
-# Razorpay
-RAZORPAY_KEY_ID=
-RAZORPAY_KEY_SECRET=
-
-# Resend
-RESEND_API_KEY=
-
-# PostHog
-NEXT_PUBLIC_POSTHOG_KEY=
-NEXT_PUBLIC_POSTHOG_HOST=
-
-# Sentry
-NEXT_PUBLIC_SENTRY_DSN=
-SENTRY_AUTH_TOKEN=
-
-# Upstash Redis
-UPSTASH_REDIS_REST_URL=
-UPSTASH_REDIS_REST_TOKEN=
-
-# Pinecone
-PINECONE_API_KEY=
-PINECONE_INDEX_NAME=
-
-# Application
-NEXT_PUBLIC_APP_URL=
-```
-
----
-
-## Getting Started
-
-Install dependencies:
+Install dependencies.
 
 ```bash
 npm install
 ```
 
-Run development server:
+Copy the environment variable template and fill in your values.
+
+```bash
+cp .env.example .env.local
+```
+
+Every required variable is documented in `.env.example` with a description. You will need accounts and keys for Supabase, Clerk, Razorpay, Resend, PostHog, Sentry, Upstash, Pinecone, and OpenAI to run the full application locally. The application will fail to start if required variables are missing — this is intentional.
+
+Run the development server.
 
 ```bash
 npm run dev
 ```
 
-Build for production:
+Open `http://localhost:3000`.
+
+---
+
+## Database setup
+
+Create a new Supabase project. Run the SQL migrations in `/supabase/migrations/` in order. Enable Row Level Security on all tables — the migrations include the RLS policies but you should verify them in the Supabase dashboard after running. Set up the Clerk webhook pointing to `your-domain/api/clerk/webhook` with the `user.created` and `user.updated` events selected.
+
+---
+
+## Building for production
 
 ```bash
 npm run build
+npm start
 ```
 
-Start production server:
+The build must complete with zero TypeScript errors and zero ESLint errors. If it does not, do not deploy.
 
-```bash
-npm start
+---
+
+## Deploying to Vercel
+
+Connect the GitHub repository to a Vercel project. Add all environment variables from `.env.example` in the Vercel project settings — do not commit a `.env.production` file. Vercel will deploy automatically on push to `main`. Preview deployments are created for all pull requests.
+
+---
+
+## Project structure
+
+```
+app/                    page routes using next.js app router
+components/             reusable ui components organised by domain
+  dashboard/
+  community/
+  store/
+  kitchen/
+  education/
+  mindspace/
+  wellness/
+  shared/
+    illustrations/      custom svg illustration components
+hooks/                  custom react hooks
+lib/                    api clients and utility functions
+  supabase/
+  clerk/
+  razorpay/
+  resend/
+  posthog/
+  sentry/
+  ai/
+  config/
+types/                  typescript interfaces and type definitions
+styles/                 global css and tailwind config
+emails/                 react email templates
+supabase/
+  migrations/           ordered sql migration files
+public/                 static assets
 ```
 
 ---
 
-## Future Roadmap
+## Documentation
 
-- AI-powered wellness assistant
-- Advanced symptom prediction
-- Health trend forecasting
-- Wearable integrations
-- Multi-language support
-- Telehealth expansion
-- Personalized wellness plans
+PRD.md — product requirements and feature definitions
+TechSpec.md — full technical specification
+AppFlow.md — user flow and navigation logic
+Design.md — design system, tokens, and component patterns
+Schema.md — complete database schema with RLS policies
+ImplementationPlan.md — phased build plan
+Tracker.md — live implementation status
+Rules.md — code, security, design, and content rules
+
+---
+
+## Security
+
+All user health data is stored encrypted in Supabase with Row Level Security active on every table. The service role key never appears in client code. No card numbers or CVV values are stored — only Razorpay tokenisation references. Journal entries are encrypted at rest. Webhook events are signature-verified before any database writes. If you find a security vulnerability, contact support@nivarra.com directly and do not open a public issue.
 
 ---
 
 ## License
 
-This project is proprietary software developed for Nivarra.
-
-All rights reserved.
-
----
-
-## Nivarra
-
-Care Beyond The Pause
+Proprietary. All rights reserved. This codebase is not open source.
