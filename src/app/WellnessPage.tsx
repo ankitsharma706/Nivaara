@@ -19,7 +19,7 @@ import {
 } from 'recharts';
 
 export default function WellnessPage() {
-  const { t } = useThemeLanguage();
+  const { t, darkMode } = useThemeLanguage();
   const [logs, setLogs] = useState(() => dbStore.getLogs());
   const milestones = dbStore.getMilestones();
 
@@ -290,22 +290,35 @@ export default function WellnessPage() {
     <div id="wellness-path-container" className="space-y-8 w-full pb-12 animate-fade-in text-nivarra-text-primary">
       
       {/* HEADER SECTION */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-5 border-b border-nivarra-border dark:border-[#2C283A] pb-6">
-        <div>
-          <span className="text-xs uppercase tracking-widest text-[#E8A0B4] font-semibold bg-[#E8A0B4]/10 px-3 py-1 rounded-full">TRACKING</span>
-          <h1 className="text-3xl font-bold mt-2 text-nivarra-text-primary tracking-tight">Your Health &amp; Wellness</h1>
-          <p className="text-sm text-nivarra-text-secondary leading-relaxed mt-1.5 max-w-2xl font-normal">
+      <div 
+        className="bg-nivarra-surface dark:bg-[#231F2E] border border-nivarra-border/50 dark:border-white/5 rounded-[20px] shadow-card dark:shadow-[0_2px_16px_rgba(0,0,0,0.2)] p-6 md:p-8 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 relative overflow-hidden transition-all duration-300"
+        style={{
+          background: darkMode
+            ? 'linear-gradient(to right, rgba(196, 120, 158, 0.10) 0%, rgba(196, 120, 158, 0) 100%)'
+            : 'linear-gradient(to right, rgba(196, 120, 158, 0.06) 0%, rgba(196, 120, 158, 0) 100%)'
+        }}
+      >
+        <div className="absolute -top-12 -right-12 w-48 h-48 bg-[#C4789E]/5 rounded-full pointer-events-none" />
+        
+        <div className="max-w-2xl text-left space-y-2 relative z-10">
+          <span className="inline-block select-none px-3 py-1 text-[#C4789E] font-semibold text-[11px] uppercase tracking-[0.06em] rounded-full border border-[#C4789E]/20 bg-[#C4789E]/10 dark:bg-[#C4789E]/15 dark:border-[#C4789E]/25">
+            TRACKING
+          </span>
+          <h1 className="font-sans font-bold text-3xl md:text-[32px] tracking-tight leading-tight select-text text-[var(--text-primary)]" style={{ color: 'var(--text-primary)' }}>
+            Health &amp; Wellness
+          </h1>
+          <p className="font-sans font-normal text-sm text-[#6B6578] dark:text-[#A09AAD] leading-relaxed select-text font-normal">
             Understand and log your daily physical signals, track recovery challenges, practice somatic exercises, and earn milestone badges.
           </p>
         </div>
 
         {/* Categories Tab Selector */}
-        <div className="w-full lg:w-auto overflow-x-auto scrollbar-none shrink-0" style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
+        <div className="w-full lg:w-auto overflow-x-auto scrollbar-none shrink-0 relative z-10" style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
           <div 
             className="inline-flex items-center"
             style={{
-              background: 'var(--surface, #FFFFFF)',
-              border: '1px solid rgba(196, 120, 158, 0.2)',
+              background: darkMode ? '#231F2E' : '#F4F2FB',
+              border: darkMode ? '1px solid #24222E' : '1px solid #EAE7F0',
               borderRadius: '9999px',
               padding: '4px',
               gap: '2px',
@@ -330,9 +343,11 @@ export default function WellnessPage() {
                     padding: '8px 20px',
                     borderRadius: '9999px',
                     fontSize: '14px',
-                    fontWeight: isActive ? 500 : 400,
-                    color: isActive ? '#FFFFFF' : 'var(--nivarra-text-secondary, #6B6578)',
-                    transition: 'color 200ms ease',
+                    fontWeight: isActive ? 600 : 400,
+                    color: isActive 
+                      ? '#FFFFFF' 
+                      : (darkMode ? '#A09AAD' : '#6B6578'),
+                    transition: 'all 200ms ease',
                     background: 'transparent',
                     outline: 'none'
                   }}
@@ -342,7 +357,7 @@ export default function WellnessPage() {
                       layoutId="wellness-tab-indicator"
                       className="absolute inset-0"
                       style={{
-                        background: 'var(--accent, #C4789E)',
+                        background: '#C4789E',
                         borderRadius: '9999px',
                         zIndex: 0
                       }}

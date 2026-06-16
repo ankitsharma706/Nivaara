@@ -4,13 +4,14 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { 
   House, Sparkle, Brain, Users, ShoppingBag, Leaf, BookOpen, 
   Gear, Phone, MagnifyingGlass, Bell, ArrowCircleUp,
   Smiley, ArrowRight, CaretDown, CaretUp, X, ChatCircle, Shield,
-  Sun, Moon, Plus, Heart, Globe
+  Sun, Moon, Plus, Heart, Globe, Crown, SmileyWink, PhoneCall, UsersThree
 } from 'phosphor-react';
+import { motion, AnimatePresence } from 'motion/react';
 import { useThemeLanguage } from '../../lib/ThemeLanguageContext';
 import { dbStore } from '../../lib/dbStore';
 import OnboardingWellness from './illustrations/OnboardingWellness';
@@ -31,7 +32,29 @@ export default function AppShell({ onLogout }: AppShellProps) {
   const navigate = useNavigate();
   const location = useLocation();
   
-  const [searchQuery, setSearchQuery] = useState('');
+  const [isPremiumActive, setIsPremiumActive] = useState(() => {
+    return localStorage.getItem('nivarra_plus_premium_active') === 'true';
+  });
+
+  useEffect(() => {
+    const checkPremium = () => {
+      setIsPremiumActive(localStorage.getItem('nivarra_plus_premium_active') === 'true');
+    };
+    checkPremium();
+    window.addEventListener('storage', checkPremium);
+    return () => {
+      window.removeEventListener('storage', checkPremium);
+    };
+  }, [location.pathname]);
+  
+  const [searchParams, setSearchParams] = useSearchParams();
+  const qParam = searchParams.get('q') || '';
+  const [searchQuery, setSearchQuery] = useState(qParam);
+
+  useEffect(() => {
+    setSearchQuery(qParam);
+  }, [qParam]);
+
   const [showMobileSearch, setShowMobileSearch] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showAccountMenu, setShowAccountMenu] = useState(false);
@@ -136,18 +159,28 @@ export default function AppShell({ onLogout }: AppShellProps) {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const query = searchQuery.trim().toLowerCase();
-    if (query.includes('recipe') || query.includes('recipe') || query.includes('cook') || query.includes('kitchen') || query.includes('fennel')) {
-      navigate('/kitchen');
-    } else if (query.includes('doctor') || query.includes('specialist') || query.includes('gynecologist') || query.includes('community')) {
-      navigate('/community');
-    } else if (query.includes('shop') || query.includes('remedy') || query.includes('store') || query.includes('shatavari')) {
-      navigate('/store');
-    } else if (query.includes('exercise') || query.includes('progress') || query.includes('wellness') || query.includes('challenges')) {
-      navigate('/wellness');
-    } else {
-      navigate('/education');
+    const query = searchQuery.trim();
+    if (!query) {
+      setSearchParams(prev => {
+        prev.delete('q');
+        return prev;
+      }, { replace: true });
+      return;
     }
+    const lowerQuery = query.toLowerCase();
+    
+    let path = '/education';
+    if (lowerQuery.includes('recipe') || lowerQuery.includes('cook') || lowerQuery.includes('kitchen') || lowerQuery.includes('fennel')) {
+      path = '/kitchen';
+    } else if (lowerQuery.includes('doctor') || lowerQuery.includes('specialist') || lowerQuery.includes('gynecologist') || lowerQuery.includes('community')) {
+      path = '/community';
+    } else if (lowerQuery.includes('shop') || lowerQuery.includes('remedy') || lowerQuery.includes('store') || lowerQuery.includes('shatavari') || lowerQuery.includes('menopause store') || lowerQuery.includes('oil') || lowerQuery.includes('supplement') || lowerQuery.includes('pillow') || lowerQuery.includes('pcm')) {
+      path = '/store';
+    } else if (lowerQuery.includes('exercise') || lowerQuery.includes('progress') || lowerQuery.includes('wellness') || lowerQuery.includes('challenges')) {
+      path = '/wellness';
+    }
+    
+    navigate(`${path}?q=${encodeURIComponent(query)}`);
   };
 
   // Chat with Nivarra representation
@@ -338,7 +371,7 @@ export default function AppShell({ onLogout }: AppShellProps) {
               <MagnifyingGlass size={20} />
             </button>
 
-            {/* Item 1: quick-action circular support helpline button (Phone in light mode, Moon in dark mode) */}
+            {/* Item 1: quick-action circular support helpline button (Always Phone icon) */}
             <button 
               type="button"
               onClick={() => {
@@ -347,31 +380,28 @@ export default function AppShell({ onLogout }: AppShellProps) {
                 setShowNotifications(false);
                 setShowAccountMenu(false);
               }}
-              className="flex items-center justify-center transition-colors cursor-pointer relative border-none hover:opacity-90 shrink-0"
+              className="flex items-center justify-center text-nivarra-text-secondary hover:text-nivarra-text-primary transition-colors cursor-pointer relative border-none bg-transparent shrink-0"
               style={{ 
                 width: '40px', 
                 height: '40px', 
                 borderRadius: '50%', 
-                background: darkMode ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.15)',
                 padding: 0,
                 marginTop: 0,
                 transform: 'none'
               }}
               title="Support Helpline"
             >
-              {darkMode ? (
-                <Moon size={18} style={{ color: 'rgba(240, 237, 247, 0.9)' }} />
-              ) : (
-                <Phone size={18} style={{ color: 'var(--text-primary)' }} />
-              )}
+              <Phone size={18} />
               <span 
-                className="absolute bg-[var(--accent-amber,#F59E0B)]" 
+                className="absolute" 
                 style={{ 
                   top: '2px', 
                   right: '2px', 
                   width: '8px', 
                   height: '8px', 
                   borderRadius: '50%', 
+                  backgroundColor: '#E8896A',
+                  border: '1.5px solid white',
                   zIndex: 1 
                 }} 
               />
@@ -531,7 +561,7 @@ export default function AppShell({ onLogout }: AppShellProps) {
                 >
                   <div className="flex justify-between items-start mb-2.5 pb-2 border-b border-nivarra-border text-left">
                     <div className="min-w-0 pr-2">
-                       <span className="text-[9px] font-bold text-nivarra-rose uppercase block tracking-wider">ACTIVE PROTOCOL</span>
+                       <span className="text-[9px] font-bold text-nivarra-rose uppercase block tracking-wider">ACTIVE SESSION</span>
                       <p className="text-xs font-bold text-[#2c283a] dark:text-white mt-0.5 truncate">{user.salutation || 'Ms.'} {user.display_name || 'Demo User'}</p>
                       <p className="text-[10px] text-nivarra-text-secondary truncate mt-0.5">{user.email || 'demo@nivarra.com'}</p>
                     </div>
@@ -615,21 +645,46 @@ export default function AppShell({ onLogout }: AppShellProps) {
         <div className="border-t border-white/20 dark:border-white/5 bg-white/20 dark:bg-black/10 backdrop-blur-md h-[52px] flex items-center">
           <div className="w-full px-4 md:px-8 lg:px-12 flex items-center justify-start md:justify-center gap-[4px] overflow-x-auto scrollbar-none h-full">
             {categories.map((itm) => {
-              const IconComponent = itm.icon;
+              const isPlusTab = itm.path === '/plus';
               return (
                 <NavLink
                   key={itm.path}
                   to={itm.path}
                   className={({ isActive }) => `
-                    flex items-center gap-[6px] px-[16px] text-[14px] font-normal whitespace-nowrap transition-all cursor-pointer select-none
+                    flex items-center gap-[6px] px-[16px] h-[36px] text-[14px] font-[500] whitespace-nowrap transition-all cursor-pointer select-none relative rounded-full self-center z-10
                     ${isActive 
-                      ? 'text-white rounded-full bg-[var(--accent)] h-[36px] self-center' 
-                      : 'text-nivarra-text-secondary hover:text-nivarra-text-primary bg-transparent h-full'
+                      ? 'text-white' 
+                      : 'text-nivarra-text-secondary hover:text-nivarra-text-primary hover:bg-black/5 dark:hover:bg-white/5 bg-transparent'
                     }
                   `}
                 >
-                  <IconComponent size={16} />
-                  <span>{itm.name}</span>
+                  {({ isActive }) => {
+                    const IconComponent = isPlusTab ? Crown : itm.icon;
+                    return (
+                      <>
+                        {isActive && (
+                          <motion.div
+                            layoutId="active-nav-bg"
+                            className="absolute inset-0 bg-[#9B84C4] rounded-full -z-10"
+                            transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                          />
+                        )}
+                        <span className="relative flex items-center justify-center z-10">
+                          <IconComponent 
+                            size={16} 
+                            style={{ 
+                              color: isActive ? '#FFFFFF' : '#E8A94A',
+                              fill: (isPlusTab && (isPremiumActive || isActive)) ? (isActive ? '#FFFFFF' : '#E8A94A') : 'none'
+                            }}
+                          />
+                          {isPlusTab && isPremiumActive && (
+                            <span className="absolute -top-[3px] -right-[3px] w-1.5 h-1.5 rounded-full bg-[#E8A94A]" />
+                          )}
+                        </span>
+                        <span className="z-10 relative">{itm.name}</span>
+                      </>
+                    );
+                  }}
                 </NavLink>
               );
             })}
@@ -841,8 +896,9 @@ export default function AppShell({ onLogout }: AppShellProps) {
             />
             {/* Image Attachment Button */}
             <button 
+              type="button"
               onClick={() => document.getElementById('chat-image-uploader')?.click()}
-              className="w-10 h-10 rounded-xl bg-nivarra-surface-raised border border-nivarra-border text-nivarra-text-secondary hover:text-nivarra-text-primary flex items-center justify-center cursor-pointer hover:bg-nivarra-base shrink-0"
+              className="w-10 h-10 text-nivarra-text-secondary hover:text-nivarra-text-primary flex items-center justify-center cursor-pointer hover:bg-neutral-100 dark:hover:bg-white/5 bg-transparent border-none rounded-xl shrink-0"
               title="Attach image"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -854,6 +910,7 @@ export default function AppShell({ onLogout }: AppShellProps) {
 
             {/* Voice record mic button */}
             <button 
+              type="button"
               onClick={() => {
                 if (isRecording) {
                   setIsRecording(false);
@@ -863,10 +920,10 @@ export default function AppShell({ onLogout }: AppShellProps) {
                   setRecordSeconds(0);
                 }
               }}
-              className={`w-10 h-10 rounded-xl border flex items-center justify-center cursor-pointer transition-colors shrink-0 ${
+              className={`w-10 h-10 flex items-center justify-center cursor-pointer transition-colors shrink-0 border-none rounded-xl ${
                 isRecording 
-                  ? 'bg-rose-500/10 border-red-500 text-red-500 animate-pulse' 
-                  : 'bg-nivarra-surface-raised border-nivarra-border text-nivarra-text-secondary hover:text-nivarra-text-primary hover:bg-nivarra-base'
+                  ? 'bg-rose-500/10 text-red-500 animate-pulse' 
+                  : 'bg-transparent text-nivarra-text-secondary hover:text-nivarra-text-primary hover:bg-neutral-100 dark:hover:bg-white/5'
               }`}
               title="Record voice note"
             >
@@ -919,11 +976,31 @@ export default function AppShell({ onLogout }: AppShellProps) {
             setShowHelpline(false);
             setSupportStep('options');
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/75 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-4 backdrop-blur-md"
+          style={{ backgroundColor: darkMode ? 'rgba(15, 13, 20, 0.75)' : 'rgba(26, 21, 35, 0.5)' }}
         >
-          <div 
+          {/* Custom dot-pulse CSS animations */}
+          <style>{`
+            @keyframes dot-pulse {
+              0%, 100% { transform: scale(1); opacity: 1; }
+              50% { transform: scale(1.3); opacity: 0.8; }
+            }
+            .animate-dot-pulse {
+              animation: dot-pulse 1.5s infinite ease-in-out;
+            }
+          `}</style>
+
+          <motion.div 
+            initial={{ y: 50, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 50, opacity: 0 }}
             onClick={(e) => e.stopPropagation()}
-            className="bg-nivarra-surface rounded-3xl p-6 md:p-8 max-w-md w-full shadow-2xl border border-nivarra-border relative animate-slide-in"
+            className="bg-white dark:bg-[#1A1723] rounded-[28px] p-8 max-w-full md:max-w-[420px] w-full relative"
+            style={{
+              backgroundColor: 'var(--surface)',
+              color: 'var(--text-primary)',
+              boxShadow: darkMode ? '0 8px 40px rgba(0, 0, 0, 0.4)' : 'var(--nivarra-shadow-modal)'
+            }}
           >
             
             {/* Close Button */}
@@ -932,7 +1009,7 @@ export default function AppShell({ onLogout }: AppShellProps) {
                 setShowHelpline(false);
                 setSupportStep('options');
               }}
-              className="absolute top-4 right-4 text-nivarra-text-secondary hover:text-nivarra-text-primary p-1.5 rounded-lg hover:bg-nivarra-base transition-colors focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer border-none bg-transparent"
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#F4F2FB] dark:bg-[#231F2E] text-[#6B6578] dark:text-[#ADA8B6] border border-[#EAE7F0] dark:border-white/10 focus:outline-none hover:opacity-90 transition-colors flex items-center justify-center cursor-pointer"
               title="Close support helpline"
             >
               <X size={16} />
@@ -941,87 +1018,122 @@ export default function AppShell({ onLogout }: AppShellProps) {
             {/* OPTIONS VIEW */}
             {supportStep === 'options' && (
               <div className="space-y-6">
-                <div className="text-center space-y-2">
-                  <div className="w-14 h-14 bg-amber-100 dark:bg-amber-950/30 text-amber-500 rounded-2xl flex items-center justify-center mx-auto shadow-xs">
-                    <Phone size={28} weight="fill" />
+                
+                {/* Header */}
+                <div className="text-center">
+                  <div className="w-[72px] h-[72px] rounded-full bg-[radial-gradient(circle,_rgba(232,169,74,0.2)_0%,_transparent_70%)] flex items-center justify-center mx-auto mb-4">
+                    <Phone size={32} weight="fill" className="text-[#E8A94A]" />
                   </div>
-                  <h3 className="text-xl text-nivarra-text-primary font-extrabold tracking-tight">Support Helpline</h3>
-                  <p className="text-xs text-nivarra-text-secondary leading-relaxed max-w-xs mx-auto">
-                    We are here to support you. Please select an option below to get advice or speak with someone.
+                  <h3 className="text-[22px] font-bold font-sans text-nivarra-text-primary text-center">Support Helpline</h3>
+                  <p className="text-sm font-normal font-sans text-nivarra-text-secondary leading-[1.6] text-center max-w-[280px] mx-auto mt-2">
+                    We are here for you. Choose how you would like to connect right now.
                   </p>
                 </div>
 
-                <div className="space-y-2.5">
-                  {/* Option 1: Companion Chat */}
-                  <button
+                {/* Vertical Stack of Cards */}
+                <div className="flex flex-col gap-3">
+                  
+                  {/* Card 1: Nivarra Chat Companion */}
+                  <motion.button
+                    whileHover={{ scale: 1.01 }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
                     onClick={() => setSupportStep('chat_confirm')}
-                    className="w-full text-left p-3.5 rounded-2xl bg-nivarra-base hover:bg-nivarra-surface border border-nivarra-border transition-colors flex items-center gap-3 cursor-pointer"
+                    className="w-full text-left p-[18px_20px] h-[88px] rounded-2xl bg-[#C4789E]/[0.06] dark:bg-[#C4789E]/[0.12] border-[1.5px] border-[#C4789E]/25 dark:border-[#C4789E]/30 hover:bg-[#C4789E]/[0.12] dark:hover:bg-[#C4789E]/[0.18] hover:border-[#C4789E]/40 dark:hover:border-[#C4789E]/50 transition-all duration-150 ease-in-out flex items-center gap-3.5 cursor-pointer outline-none"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-nivarra-rose/10 text-nivarra-rose flex items-center justify-center shrink-0">
-                      <Smiley size={18} weight="bold" />
+                    <div className="w-[52px] h-[52px] rounded-full bg-nivarra-rose/15 text-nivarra-rose flex items-center justify-center shrink-0">
+                      <SmileyWink size={24} weight="bold" />
                     </div>
-                    <div>
-                      <span className="text-xs font-bold text-nivarra-text-primary block">Nivarra Chat Companion</span>
-                      <span className="text-[10px] text-nivarra-text-secondary font-normal">Get cooling tips and wellness suggestions instantly</span>
+                    <div className="flex-1 min-w-0">
+                      <span className="text-[15px] font-semibold text-nivarra-text-primary block font-sans truncate">Nivarra Chat Companion</span>
+                      <span className="text-xs text-nivarra-text-secondary font-normal font-sans leading-relaxed block mt-0.5 truncate">Get wellness tips and cooling suggestions instantly</span>
                     </div>
-                  </button>
+                  </motion.button>
 
-                  {/* Option 2: Help Center */}
-                  <button
+                  {/* Card 2: Help Guides and Articles */}
+                  <motion.button
+                    whileHover={{ scale: 1.01 }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
                     onClick={() => setSupportStep('center_confirm')}
-                    className="w-full text-left p-3.5 rounded-2xl bg-nivarra-base hover:bg-nivarra-surface border border-nivarra-border transition-colors flex items-center gap-3 cursor-pointer"
+                    className="w-full text-left p-[18px_20px] h-[88px] rounded-2xl bg-[#5BAF97]/[0.06] dark:bg-[#5BAF97]/[0.12] border-[1.5px] border-[#5BAF97]/25 dark:border-[#5BAF97]/30 hover:bg-[#5BAF97]/[0.12] dark:hover:bg-[#5BAF97]/[0.15] hover:border-[#5BAF97]/40 dark:hover:border-[#5BAF97]/50 transition-all duration-150 ease-in-out flex items-center gap-3.5 cursor-pointer outline-none"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
-                      <BookOpen size={18} />
+                    <div className="w-[52px] h-[52px] rounded-full bg-[#5BAF97]/15 text-[#5BAF97] flex items-center justify-center shrink-0">
+                      <BookOpen size={24} />
                     </div>
-                    <div>
-                      <span className="text-xs font-bold text-nivarra-text-primary block">Help Guides &amp; Articles</span>
-                      <span className="text-[10px] text-nivarra-text-secondary font-normal">Read friendly articles, remedies, and healthy lifestyle tips</span>
+                    <div className="flex-1 min-w-0">
+                      <span className="text-[15px] font-semibold text-nivarra-text-primary block font-sans truncate">Help Guides and Articles</span>
+                      <span className="text-xs text-nivarra-text-secondary font-normal font-sans leading-relaxed block mt-0.5 truncate">Read articles, natural remedies, and lifestyle tips</span>
                     </div>
-                  </button>
+                  </motion.button>
 
-                  {/* Option 3: Emergency Helpline Contact */}
-                  <button
+                  {/* Card 3: Speak with a Specialist */}
+                  <motion.button
+                    whileHover={{ scale: 1.01 }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
                     onClick={() => setSupportStep('emergency_confirm')}
-                    className="w-full text-left p-3.5 rounded-2xl transition-all flex items-center gap-3 cursor-pointer hover:brightness-105 active:scale-[0.99]"
-                    style={{
-                      background: 'rgba(186, 117, 23, 0.08)',
-                      border: '1.5px solid rgba(186, 117, 23, 0.4)'
-                    }}
+                    className="w-full text-left p-[18px_20px] h-[88px] rounded-2xl bg-gradient-to-br from-[#C4789E]/[0.06] to-[#E8A0B4]/[0.06] dark:from-[#C4789E]/[0.12] dark:to-[#E8A0B4]/[0.12] border-[1.5px] border-[#C4789E]/30 dark:border-[#C4789E]/40 hover:from-[#C4789E]/[0.10] hover:to-[#E8A0B4]/[0.10] dark:hover:from-[#C4789E]/[0.18] dark:hover:to-[#E8A0B4]/[0.18] hover:border-[#C4789E]/50 dark:hover:border-[#C4789E]/60 relative overflow-hidden transition-all duration-150 ease-in-out flex items-center gap-3.5 cursor-pointer outline-none"
                   >
-                    <div 
-                      className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: 'rgba(186, 117, 23, 0.15)' }}
-                    >
-                      <Phone size={18} weight="bold" style={{ color: 'rgb(186, 117, 23)', opacity: 1 }} />
+                    <div className="w-[52px] h-[52px] rounded-full bg-gradient-to-br from-[#C4789E] to-[#E8A0B4] text-white flex items-center justify-center shrink-0 shadow-sm">
+                      <PhoneCall size={24} weight="fill" className="text-white" />
                     </div>
-                    <div>
-                      <span className="text-xs font-bold text-nivarra-text-primary block">Speak With a Health Advisor</span>
-                      <span className="text-[10px] text-nivarra-text-secondary font-normal">Call our supportive care team at any time</span>
+                    <div className="flex-1">
+                      <span className="text-[15px] font-semibold text-nivarra-text-primary block font-sans">Speak with a Specialist</span>
+                      <span className="text-xs text-nivarra-text-secondary font-normal font-sans leading-relaxed block mt-0.5 truncate">Instant support, cooling advice, and professional assistance</span>
                     </div>
-                  </button>
 
-                  {/* Option 4: Caregiver Sync */}
-                  <button
-                    onClick={() => setSupportStep('caregiver_confirm')}
-                    className="w-full text-left p-3.5 rounded-2xl bg-nivarra-base hover:bg-nivarra-surface border border-nivarra-border transition-colors flex items-center gap-3 cursor-pointer"
+                    {/* LIVE Status Badge */}
+                    <div className="h-[28px] flex items-center shrink-0 bg-[#5BAF97]/15 px-2.5 rounded-full select-none gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#5BAF97] shrink-0 animate-dot-pulse" />
+                      <span className="text-[11px] font-semibold text-[#5BAF97] tracking-[0.06em]">LIVE</span>
+                    </div>
+                  </motion.button>
+
+                  {/* Card 4: Call Your Caregiver */}
+                  <motion.button
+                    whileHover={{ scale: 1.01 }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                    onClick={() => {
+                      const cgName = localStorage.getItem('nivarra_caregiver_name') || 'Dr. Priya Sen';
+                      const cgPhone = localStorage.getItem('nivarra_caregiver_phone') || '+91 98765 43210';
+                      if (localStorage.getItem('nivarra_caregiver_name')) {
+                        window.location.href = `tel:${cgPhone}`;
+                      } else {
+                        setShowHelpline(false);
+                        navigate('/settings?tab=caregiver');
+                      }
+                    }}
+                    className="w-full text-left p-[18px_20px] h-[88px] rounded-2xl bg-[#7B9DD4]/[0.06] dark:bg-[#7B9DD4]/[0.12] border-[1.5px] border-[#7B9DD4]/25 dark:border-[#7B9DD4]/30 hover:bg-[#7B9DD4]/[0.12] dark:hover:bg-[#7B9DD4]/[0.18] hover:border-[#7B9DD4]/40 dark:hover:border-[#7B9DD4]/50 transition-all duration-150 ease-in-out flex items-center gap-3.5 cursor-pointer outline-none"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0">
-                      <Users size={18} />
+                    <div className="w-[52px] h-[52px] rounded-full bg-[#7B9DD4]/15 text-[#7B9DD4] flex items-center justify-center shrink-0">
+                      <UsersThree size={24} />
                     </div>
-                    <div>
-                      <span className="text-xs font-bold text-nivarra-text-primary block">Call Your Caregiver</span>
-                      <span className="text-[10px] text-nivarra-text-secondary font-normal">Contact Dr. Priya Sen directly</span>
+                    <div className="flex-1 min-w-0">
+                      <span className="text-[15px] font-semibold text-nivarra-text-primary block font-sans truncate">Call Your Caregiver</span>
+                      <span className="text-xs text-nivarra-text-secondary font-normal font-sans leading-relaxed block mt-0.5 truncate">
+                        {localStorage.getItem('nivarra_caregiver_name') 
+                          ? `Contact ${localStorage.getItem('nivarra_caregiver_name')} directly`
+                          : 'Set up a care partner in Settings'
+                        }
+                      </span>
                     </div>
-                  </button>
+                  </motion.button>
+
                 </div>
+
+                {/* Footer line */}
+                <p className="text-[12px] text-nivarra-text-muted font-normal text-center mt-4">
+                  All support options are confidential and available without charge.
+                </p>
               </div>
             )}
 
             {/* CHAT COMPANION CONFIRM STATE */}
             {supportStep === 'chat_confirm' && (
               <div className="space-y-6 text-center">
-                <div className="w-14 h-14 bg-nivarra-rose/10 text-nivarra-rose rounded-xl flex items-center justify-center mx-auto">
+                <div className="w-14 h-14 bg-nivarra-rose/10 text-nivarra-rose rounded-full flex items-center justify-center mx-auto">
                   <Smiley size={28} />
                 </div>
                 <div className="space-y-2">
@@ -1042,7 +1154,7 @@ export default function AppShell({ onLogout }: AppShellProps) {
                   </button>
                   <button 
                     onClick={() => setSupportStep('options')}
-                    className="flex-1 bg-nivarra-base text-nivarra-text-secondary text-xs font-bold py-3.5 rounded-xl cursor-pointer border-none"
+                    className="flex-1 bg-nivarra-base dark:bg-nivarra-surface-raised text-nivarra-text-secondary text-xs font-bold py-3.5 rounded-xl cursor-pointer border-none"
                   >
                     Go Back
                   </button>
@@ -1053,7 +1165,7 @@ export default function AppShell({ onLogout }: AppShellProps) {
             {/* HELP CENTER CONFIRM STATE */}
             {supportStep === 'center_confirm' && (
               <div className="space-y-6 text-center border-none">
-                <div className="w-14 h-14 bg-emerald-100 dark:bg-emerald-950/20 text-emerald-50 rounded-xl flex items-center justify-center mx-auto">
+                <div className="w-14 h-14 bg-emerald-100 dark:bg-emerald-950/20 text-[#5BAF97] rounded-full flex items-center justify-center mx-auto">
                   <BookOpen size={28} />
                 </div>
                 <div className="space-y-2">
@@ -1068,13 +1180,13 @@ export default function AppShell({ onLogout }: AppShellProps) {
                       navigate('/education');
                       setShowHelpline(false);
                     }}
-                    className="flex-1 bg-emerald-500 text-white text-xs font-bold py-3.5 rounded-xl cursor-pointer border-none"
+                    className="flex-1 bg-[#5BAF97] text-white text-xs font-bold py-3.5 rounded-xl cursor-pointer border-none"
                   >
                     Open Guides
                   </button>
                   <button 
                     onClick={() => setSupportStep('options')}
-                    className="flex-1 bg-nivarra-base text-nivarra-text-secondary text-xs font-bold py-3.5 rounded-xl cursor-pointer border-none"
+                    className="flex-1 bg-nivarra-base dark:bg-nivarra-surface-raised text-nivarra-text-secondary text-xs font-bold py-3.5 rounded-xl cursor-pointer border-none"
                   >
                     Go Back
                   </button>
@@ -1085,7 +1197,7 @@ export default function AppShell({ onLogout }: AppShellProps) {
             {/* EMERGENCY CONFIRM STATE */}
             {supportStep === 'emergency_confirm' && (
               <div className="space-y-6 text-center">
-                <div className="w-14 h-14 bg-amber-100 dark:bg-amber-950/30 text-amber-500 rounded-xl flex items-center justify-center mx-auto">
+                <div className="w-14 h-14 bg-amber-100 dark:bg-amber-950/30 text-amber-500 rounded-full flex items-center justify-center mx-auto">
                   <Phone size={28} weight="fill" />
                 </div>
                 <div className="space-y-2">
@@ -1107,7 +1219,7 @@ export default function AppShell({ onLogout }: AppShellProps) {
                   </button>
                   <button 
                     onClick={() => setSupportStep('options')}
-                    className="flex-1 bg-nivarra-base text-nivarra-text-secondary text-xs font-bold py-3.5 rounded-xl cursor-pointer border-none"
+                    className="flex-1 bg-nivarra-base dark:bg-nivarra-surface-raised text-nivarra-text-secondary text-xs font-bold py-3.5 rounded-xl cursor-pointer border-none"
                   >
                     Cancel
                   </button>
@@ -1118,26 +1230,26 @@ export default function AppShell({ onLogout }: AppShellProps) {
             {/* CAREGIVER CONFIRM STATE */}
             {supportStep === 'caregiver_confirm' && (
               <div className="space-y-6 text-center">
-                <div className="w-14 h-14 bg-indigo-100 dark:bg-indigo-950/30 text-indigo-500 rounded-xl flex items-center justify-center mx-auto">
+                <div className="w-14 h-14 bg-[#7B9DD4]/15 text-[#7B9DD4] rounded-full flex items-center justify-center mx-auto">
                   <Users size={28} />
                 </div>
                 <div className="space-y-2">
                   <h3 className="text-lg text-nivarra-text-primary font-bold">Send Check-in to Caregiver?</h3>
                   <p className="text-xs text-nivarra-text-secondary leading-relaxed">
                     This sends a safe, private update containing your recent logging history to your healthcare contact:
-                    <strong className="text-indigo-400 block font-bold text-xs mt-1">Dr. Priya Sen (priya@womenclinic.in)</strong>
+                    <strong className="text-[#7B9DD4] dark:text-[#7B9DD4] block font-bold text-xs mt-1">Dr. Priya Sen (priya@womenclinic.in)</strong>
                   </p>
                 </div>
                 <div className="flex gap-2.5">
                   <button 
                     onClick={() => setSupportStep('calling')}
-                    className="flex-1 bg-[#9B84C4] text-white text-xs font-bold py-3.5 rounded-xl cursor-pointer border-none"
+                    className="flex-1 bg-[#C4789E] hover:bg-[#b06087] text-white text-xs font-bold py-3.5 rounded-xl cursor-pointer border-none"
                   >
                     Send Update
                   </button>
                   <button 
                     onClick={() => setSupportStep('options')}
-                    className="flex-1 bg-nivarra-base text-nivarra-text-secondary text-xs font-bold py-3.5 rounded-xl cursor-pointer border-none"
+                    className="flex-1 bg-nivarra-base dark:bg-nivarra-surface-raised text-nivarra-text-secondary text-xs font-bold py-3.5 rounded-xl cursor-pointer border-none"
                   >
                     Cancel
                   </button>
@@ -1153,7 +1265,7 @@ export default function AppShell({ onLogout }: AppShellProps) {
                   <span className="absolute inset-0 rounded-full border-4 border-amber-400 animate-ping" />
                 </div>
                 <div className="space-y-1.5">
-                  <h3 className="text-md text-nivarra-text-primary font-bold">Calling...</h3>
+                  <h3 className="text-md text-nivarra-text-primary font-bold font-sans">Calling...</h3>
                   <p className="text-xs text-amber-500 font-mono tracking-widest animate-pulse font-extrabold flex justify-center items-center gap-1">
                     <Phone size={14} weight="fill" className="inline shrink-0" />
                     <span>1800-419-5524</span>
@@ -1169,7 +1281,7 @@ export default function AppShell({ onLogout }: AppShellProps) {
               </div>
             )}
             
-          </div>
+          </motion.div>
         </div>
       )}
     </div>

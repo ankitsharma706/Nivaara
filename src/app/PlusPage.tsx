@@ -17,12 +17,23 @@ import {
   FileText, Upload, Plus, Trash2, Download, Eye,
   FileJson, Activity, Lock, RefreshCw, AlertTriangle,
   Users, Stethoscope, Printer, Shield, EyeOff,
-  Server, HardDrive, Key, Check, X, ArrowLeft
+  Server, HardDrive, Key, Check, X, ArrowLeft,
+  Crown, Bot, Salad, UserCircle, LineChart as LineChartIcon
 } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Star, ChartLine, Calendar as PhosphorCalendar, ChatCircle, BookOpen, UsersThree, VideoCamera, Shield as PhosphorShield, CircleNotch } from 'phosphor-react';
+
 
 export default function PlusPage() {
   const { t, darkMode } = useThemeLanguage();
   const navigate = useNavigate();
+
+  const [isPremiumActive, setIsPremiumActive] = useState(() => {
+    return localStorage.getItem('nivarra_plus_premium_active') === 'true';
+  });
+
+  const [showRazorpay, setShowRazorpay] = useState(false);
+  const [payingState, setPayingState] = useState<'idle' | 'processing' | 'success'>('idle');
 
   // Tab switcher state: 'benefits' | 'records'
   const [activeTab, setActiveTab] = useState<'benefits' | 'records'>('records');
@@ -327,6 +338,249 @@ export default function PlusPage() {
     }, 1000);
   };
 
+  if (!isPremiumActive) {
+    const handleActivate = () => {
+      setShowRazorpay(true);
+      setPayingState('idle');
+    };
+
+    const handleConfirmPayment = () => {
+      setPayingState('processing');
+      setTimeout(() => {
+        setPayingState('success');
+        setTimeout(() => {
+          localStorage.setItem('nivarra_plus_premium_active', 'true');
+          setIsPremiumActive(true);
+          setShowRazorpay(false);
+          // Dispatch a custom storage event so other components (like navbar) update instantly
+          window.dispatchEvent(new Event('storage'));
+          showToast('Nivarra Plus Activated successfully! Welcome back.');
+        }, 1500);
+      }, 2000);
+    };
+
+    return (
+      <div 
+        id="premium-cover-page" 
+        className="relative w-full min-h-[calc(100vh-120px)] rounded-3xl p-6 lg:p-10 flex flex-col justify-start items-center overflow-y-auto text-white scrollbar-none select-none"
+        style={{ 
+          background: 'linear-gradient(-45deg, #C4789E, #5BAF97, #E8A94A, #7B9DD4, #E8896A)', 
+          backgroundSize: '400% 400%', 
+          animation: 'gradientFlow 15s ease infinite',
+          fontFamily: 'Plus Jakarta Sans, sans-serif'
+        }}
+      >
+        <style dangerouslySetInnerHTML={{__html: `
+          @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+          }
+        `}} />
+
+        {/* Back to Dashboard */}
+        <div className="w-full max-w-6xl flex justify-start print:hidden mb-4">
+          <button 
+            onClick={() => navigate('/dashboard')}
+            className="flex items-center gap-1.5 text-xs font-bold text-white hover:text-white/80 transition-colors border border-white/20 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md shadow-xs cursor-pointer tracking-wider outline-none"
+          >
+            <ArrowLeft size={13} />
+            <span>BACK TO DASHBOARD</span>
+          </button>
+        </div>
+
+        {/* Hero Section */}
+        <div className="w-full flex flex-col items-center justify-center text-center pt-20">
+          {/* Badge chip */}
+          <span 
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-white border border-white/20 shadow-xs"
+            style={{
+              background: 'rgba(255,255,255,0.2)',
+              fontSize: '11px',
+              fontWeight: 600,
+              letterSpacing: '0.1em'
+            }}
+          >
+            <Star size={14} weight="fill" className="text-white" />
+            NIVARRA PLUS
+          </span>
+
+          {/* Pricing anchor */}
+          <div className="flex items-baseline justify-center mt-6">
+            <span className="text-[48px] font-[300] text-white/80 select-none mr-2">₹</span>
+            <span className="text-[96px] font-[700] text-white leading-none">99</span>
+          </div>
+          <span className="text-[13px] font-[500] tracking-[0.12em] text-white/70 mt-1 uppercase">
+            PER MONTH
+          </span>
+
+          {/* Core Action Button */}
+          <button
+            onClick={handleActivate}
+            className="mt-8 h-[52px] px-[40px] bg-white text-[#C4789E] hover:scale-[1.03] active:scale-[0.98] transition-all rounded-full text-[15px] font-[600] shadow-lg cursor-pointer border-none flex items-center justify-center gap-2"
+          >
+            Activate Nivarra Plus
+          </button>
+        </div>
+
+        {/* Premium Benefits Section */}
+        <div className="w-full max-w-6xl mt-16 px-4 md:px-0 flex flex-col items-center">
+          <h3 className="text-xs tracking-[0.15em] text-white/80 font-semibold uppercase mb-6 text-center select-none">
+            Elite Tier Core Capabilities
+          </h3>
+
+          <div 
+            className="w-full flex flex-col md:flex-row gap-6 md:overflow-x-auto md:scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory pb-8"
+          >
+            {[
+              { name: "Full Health Reports", desc: "Monthly clinical summaries ready to share with your doctor", icon: ChartLine },
+              { name: "Priority Bookings", desc: "Skip the queue with dedicated specialist slots", icon: PhosphorCalendar },
+              { name: "Companion AI Unlimited", desc: "No daily limits on wellness conversations", icon: ChatCircle },
+              { name: "Complete Recipe Vault", desc: "All 100 plus Satvik Kitchen recipes unlocked", icon: BookOpen },
+              { name: "Exclusive Circles", desc: "Premium peer communities for deeper support", icon: UsersThree },
+              { name: "Monthly Live Session", desc: "Group wellness session with a rotating specialist", icon: VideoCamera }
+            ].map((ft, idx) => {
+              const Icon = ft.icon;
+              return (
+                <div 
+                  key={idx} 
+                  className="w-full md:w-[220px] md:min-w-[220px] h-auto rounded-[20px] p-[20px] border flex flex-col justify-start items-start snap-start"
+                  style={{
+                    background: 'rgba(255,255,255,0.15)',
+                    backdropFilter: 'blur(16px)',
+                    WebkitBackdropFilter: 'blur(16px)',
+                    borderColor: 'rgba(255,255,255,0.25)'
+                  }}
+                >
+                  <Icon size={28} className="text-white shrink-0" />
+                  <h4 className="text-[15px] font-[600] text-white mt-3 leading-snug">
+                    {ft.name}
+                  </h4>
+                  <p className="text-[13px] text-white/75 font-[400] mt-1.5 leading-[1.5]">
+                    {ft.desc}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Razorpay Simulation Modal */}
+        <AnimatePresence>
+          {showRazorpay && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="w-full max-w-md bg-[#1A1821] text-white rounded-3xl overflow-hidden border border-white/10 shadow-2xl"
+                style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+              >
+                {/* Razorpay Header banner */}
+                <div className="bg-[#18161D] px-6 py-4 border-b border-white/5 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full bg-[#1C8BFF] flex items-center justify-center text-[10px] font-black tracking-tighter">Rp</div>
+                    <div>
+                      <h4 className="text-sm font-extrabold tracking-wide text-white">Razorpay Safe Checkout</h4>
+                      <p className="text-[10px] text-white/40">Secured with 256-Bit SSL protection</p>
+                    </div>
+                  </div>
+                  <button 
+                    onClick={() => setShowRazorpay(false)}
+                    className="text-white/40 hover:text-white p-1 rounded-full cursor-pointer bg-transparent border-none"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+
+                {/* Amount strip */}
+                <div className="bg-[#211E29] px-6 py-4 flex justify-between items-center border-b border-white/5">
+                  <div>
+                    <span className="text-[9px] font-bold text-[#1C8BFF] uppercase tracking-widest block mb-0.5">RECURRING PLAN</span>
+                    <span className="text-xs font-bold text-white/80">Nivarra Plus Premium Active Membership</span>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-[10px] text-white/40 block">Amount</span>
+                    <span className="text-lg font-bold text-white">₹99.00</span>
+                  </div>
+                </div>
+
+                {/* Payment choices */}
+                <div className="p-6 space-y-5">
+                  {payingState === 'idle' && (
+                    <>
+                      <div className="space-y-3">
+                        <p className="text-xs text-white/60 font-medium">Select dynamic payment gateway:</p>
+                        
+                        <div className="bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl p-4 flex items-center justify-between cursor-pointer transition-colors">
+                          <div className="flex items-center gap-3">
+                            <span className="w-4 h-4 rounded-full border border-[#1C8BFF] flex items-center justify-center">
+                              <span className="w-2 h-2 rounded-full bg-[#1C8BFF]" />
+                            </span>
+                            <div>
+                              <span className="text-xs font-bold block">UPI Auto-pay (Google Pay / PhonePe)</span>
+                              <span className="text-[9px] text-white/40 block">Instant activation without OTP</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="bg-white/5 hover:bg-white/10 border border-transparent rounded-2xl p-4 flex items-center justify-between cursor-pointer transition-colors opacity-70">
+                          <div className="flex items-center gap-3">
+                            <span className="w-4 h-4 rounded-full border border-white/20" />
+                            <div>
+                              <span className="text-xs font-bold block">Credit / Debit Card auto-charge</span>
+                              <span className="text-[9px] text-white/40 block">Requires OTP authorization</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="pt-3 border-t border-white/5">
+                        <button
+                          onClick={handleConfirmPayment}
+                          className="w-full h-[48px] bg-[#1C8BFF] hover:bg-[#2595ff] text-white rounded-xl text-xs font-bold font-sans cursor-pointer transition-colors border-none"
+                        >
+                          Authorize & Pay ₹99.00
+                        </button>
+                      </div>
+                    </>
+                  )}
+
+                  {payingState === 'processing' && (
+                    <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
+                      <CircleNotch size={36} className="text-[#1C8BFF] animate-spin" />
+                      <div>
+                        <h4 className="text-sm font-bold text-white">Contacting bank servers...</h4>
+                        <p className="text-xs text-white/40 mt-1">Please do not refresh nor tap back back buttons.</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {payingState === 'success' && (
+                    <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
+                      <div className="w-12 h-12 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center border border-emerald-500/30">
+                        <Check size={24} weight="bold" />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold text-white">Payment Authorized Securely</h4>
+                        <p className="text-xs text-white/40 mt-1">Nivarra Plus active membership has been unlocked.</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-[#18161D] px-6 py-3 border-t border-white/5 flex items-center justify-center gap-1.5 text-[8px] uppercase tracking-widest text-white/30 font-bold">
+                  <PhosphorShield size={10} />
+                  <span>Razorpay PCI-DSS Compliant</span>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8 w-full pb-12 animate-fade-in text-nivarra-text-primary print:p-0 print:space-y-4 print:pb-0">
       
@@ -397,7 +651,40 @@ export default function PlusPage() {
 
       {/* PORTAL TAB A: CLINICAL REPORTS & HEALTH RECORDS */}
       {activeTab === 'records' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 print:block print:space-y-4">
+        <>
+          {/* Active Premium Plan Status Tracker Panel */}
+          <div className="bg-nivarra-surface border border-nivarra-rose/20 rounded-3xl p-6 shadow-card flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative overflow-hidden backdrop-blur-md mb-2">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-[#C4789E]/5 rounded-full pointer-events-none" />
+            
+            <div className="space-y-2">
+              <span className="text-[9px] font-extrabold tracking-widest text-[#E8A94A] bg-[#E8A94A]/10 px-2.5 py-1 rounded inline-flex items-center gap-1 uppercase">
+                <Crown size={11} className="fill-[#E8A94A]" /> Active Tier Status
+              </span>
+              <h3 className="text-lg font-bold text-nivarra-text-primary flex items-center gap-1.5 leading-none">
+                Nivarra Plus Premium Unlocked
+              </h3>
+              <p className="text-xs text-nivarra-text-secondary font-medium">
+                Next Billing Cycle Renewal: <strong className="text-nivarra-rose">July 15, 2026</strong> (₹99/mo)
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 w-full md:w-auto text-xs font-semibold">
+              <div className="bg-nivarra-base/50 px-4 py-2.5 rounded-2xl border border-nivarra-border flex flex-col items-center justify-center text-center">
+                <span className="text-[9px] text-nivarra-text-muted uppercase font-bold tracking-wider">Reports Scanned</span>
+                <span className="text-sm font-bold text-[#7B9DD4] mt-0.5">{uploadedDocs.length} Reports</span>
+              </div>
+              <div className="bg-nivarra-base/50 px-4 py-2.5 rounded-2xl border border-nivarra-border flex flex-col items-center justify-center text-center">
+                <span className="text-[9px] text-nivarra-text-muted uppercase font-bold tracking-wider">Bookings Access</span>
+                <span className="text-sm font-bold text-[#5BAF97] mt-0.5">{bookings.length} Consultations</span>
+              </div>
+              <div className="bg-nivarra-base/50 px-4 py-2.5 rounded-2xl border border-nivarra-border flex flex-col items-center justify-center text-center col-span-2 sm:col-span-1">
+                <span className="text-[9px] text-nivarra-text-muted uppercase font-bold tracking-wider">Companion AI</span>
+                <span className="text-xs font-bold text-[#C4789E] mt-0.5">Unlimited</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 print:block print:space-y-4">
           
           {/* Main Work Column (9 cols wide) */}
           <div className="lg:col-span-8 space-y-6 print:w-full print:block">
@@ -1081,6 +1368,7 @@ export default clerkMiddleware((auth, req) => {
           </div>
 
         </div>
+        </>
       )}
 
       {/* PORTAL TAB B: BENEFITS & CORPORATE ALLOWANCES */}

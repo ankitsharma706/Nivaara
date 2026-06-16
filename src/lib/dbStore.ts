@@ -25,6 +25,9 @@ const KEYS = {
   PREFS: 'niv_prefs',
   MILESTONES: 'niv_milestones',
   EXPERIENCES: 'niv_experiences',
+  DRAFTS: 'niv_drafts',
+  SAVED_POSTS: 'niv_saved_posts',
+  CONNECTIONS: 'niv_connections',
 };
 
 // Initial state triggers
@@ -326,7 +329,7 @@ export const dbStore = {
   },
 
   getJournalEntries: (): JournalEntry[] => safeGet(KEYS.JOURNAL, defaultJournal),
-  addJournalEntry: (entry: Omit<JournalEntry, 'id' | 'user_id' | 'entry_date' | 'word_count'>): JournalEntry => {
+  addJournalEntry: (entry: Omit<JournalEntry, 'id' | 'user_id' | 'entry_date' | 'word_count'> & { mood?: string }): JournalEntry => {
     const user = dbStore.getUser();
     const word_count = entry.entry_text.trim().split(/\s+/).length;
     const newEntry: JournalEntry = {
@@ -334,12 +337,50 @@ export const dbStore = {
       id: 'jrn_' + Math.random().toString(36).substr(2, 9),
       user_id: user.id,
       entry_date: new Date().toISOString().split('T')[0],
-      word_count
+      word_count,
+      mood: entry.mood
     };
     const entries = dbStore.getJournalEntries();
     entries.unshift(newEntry);
     safeSet(KEYS.JOURNAL, entries);
     return newEntry;
+  },
+
+  getJournalDraft: (): { prompt_text: string; entry_text: string; updated_at: string; mood?: string } | null => {
+    return safeGet(KEYS.DRAFTS, null);
+  },
+  saveJournalDraft: (draft: { prompt_text: string; entry_text: string; updated_at: string; mood?: string } | null): void => {
+    safeSet(KEYS.DRAFTS, draft);
+  },
+
+  getSavedPosts: (): string[] => safeGet(KEYS.SAVED_POSTS, []),
+  toggleSavedPost: (postId: string): boolean => {
+    const list = dbStore.getSavedPosts();
+    const idx = list.indexOf(postId);
+    let isSaved = false;
+    if (idx > -1) {
+      list.splice(idx, 1);
+    } else {
+      list.push(postId);
+      isSaved = true;
+    }
+    safeSet(KEYS.SAVED_POSTS, list);
+    return isSaved;
+  },
+
+  getUserConnections: (): string[] => safeGet(KEYS.CONNECTIONS, []),
+  toggleUserConnection: (userId: string): boolean => {
+    const list = dbStore.getUserConnections();
+    const idx = list.indexOf(userId);
+    let isConnected = false;
+    if (idx > -1) {
+      list.splice(idx, 1);
+    } else {
+      list.push(userId);
+      isConnected = true;
+    }
+    safeSet(KEYS.CONNECTIONS, list);
+    return isConnected;
   },
 
   getCompanionMessages: (): CompanionMessage[] => safeGet(KEYS.COMPANION, []),
@@ -360,7 +401,14 @@ export const dbStore = {
   },
 
   getCirclePosts: (): CirclePost[] => safeGet(KEYS.POSTS, defaultPosts),
-  addCirclePost: (content: string, is_anonymous: boolean = false, circleId: string = 'cooling_oasis'): CirclePost => {
+  addCirclePost: (
+    content: string, 
+    is_anonymous: boolean = false, 
+    circleId: string = 'cooling_oasis',
+    imageUrl?: string,
+    interestTags?: string[],
+    parentPostId?: string
+  ): CirclePost => {
     const user = dbStore.getUser();
     const newPost: CirclePost = {
       id: 'post_' + Math.random().toString(36).substr(2, 9),
@@ -373,7 +421,10 @@ export const dbStore = {
       user_salutation: user.salutation,
       user_menopause_stage: user.menopause_stage,
       reactions: { Heart: 0, SunHorizon: 0, Leaf: 0 },
-      user_has_reacted: []
+      user_has_reacted: [],
+      image_url: imageUrl,
+      interest_tags: interestTags,
+      parent_post_id: parentPostId
     };
     const posts = dbStore.getCirclePosts();
     posts.unshift(newPost);

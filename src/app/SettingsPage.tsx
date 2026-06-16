@@ -29,7 +29,12 @@ export default function SettingsPage() {
   const user = dbStore.getUser();
 
   // Active side-menu tab state
-  const [activeSection, setActiveSection] = useState<SettingsSection>('account');
+  const [activeSection, setActiveSection] = useState<SettingsSection>(() => {
+    if (window.location.search.includes('tab=caregiver') || window.location.hash.includes('tab=caregiver')) {
+      return 'caregiver';
+    }
+    return 'account';
+  });
 
   // Account Management States
   const [displayName, setDisplayName] = useState(user.display_name);
@@ -60,10 +65,10 @@ export default function SettingsPage() {
   const [logNudge, setLogNudge] = useState(false);
 
   // Caregiver states
-  const [caregiverName, setCaregiverName] = useState('Dr. Priya Sen');
-  const [caregiverRelation, setCaregiverRelation] = useState('Consultant Doctor');
-  const [caregiverEmail, setCaregiverEmail] = useState('priya@womenclinic.in');
-  const [caregiverPhone, setCaregiverPhone] = useState('+91 98765 43210');
+  const [caregiverName, setCaregiverName] = useState(() => localStorage.getItem('nivarra_caregiver_name') || 'Dr. Priya Sen');
+  const [caregiverRelation, setCaregiverRelation] = useState(() => localStorage.getItem('nivarra_caregiver_relation') || 'Consultant Doctor');
+  const [caregiverEmail, setCaregiverEmail] = useState(() => localStorage.getItem('nivarra_caregiver_email') || 'priya@womenclinic.in');
+  const [caregiverPhone, setCaregiverPhone] = useState(() => localStorage.getItem('nivarra_caregiver_phone') || '+91 98765 43210');
   const [forwardThermalReport, setForwardThermalReport] = useState(true);
 
   // Privacy states
@@ -992,7 +997,10 @@ export default function SettingsPage() {
                     <input 
                       type="text" 
                       value={caregiverName}
-                      onChange={(e) => setCaregiverName(e.target.value)}
+                      onChange={(e) => {
+                        setCaregiverName(e.target.value);
+                        localStorage.setItem('nivarra_caregiver_name', e.target.value);
+                      }}
                       className="w-full bg-nivarra-base border border-nivarra-border px-4 py-2.5 text-xs font-bold text-nivarra-text-primary rounded-xl outline-none"
                     />
                   </div>
@@ -1001,7 +1009,10 @@ export default function SettingsPage() {
                     <label className="text-[10px] font-bold text-nivarra-text-muted uppercase block mb-1">Relationship</label>
                     <select 
                       value={caregiverRelation}
-                      onChange={(e) => setCaregiverRelation(e.target.value)}
+                      onChange={(e) => {
+                        setCaregiverRelation(e.target.value);
+                        localStorage.setItem('nivarra_caregiver_relation', e.target.value);
+                      }}
                       className="w-full bg-nivarra-base border border-nivarra-border px-4 py-2.5 text-xs font-bold text-nivarra-text-primary rounded-xl cursor-pointer outline-none"
                     >
                       <option value="Consultant Doctor">Consultant Doctor</option>
@@ -1016,7 +1027,10 @@ export default function SettingsPage() {
                     <input 
                       type="email" 
                       value={caregiverEmail}
-                      onChange={(e) => setCaregiverEmail(e.target.value)}
+                      onChange={(e) => {
+                        setCaregiverEmail(e.target.value);
+                        localStorage.setItem('nivarra_caregiver_email', e.target.value);
+                      }}
                       className="w-full bg-nivarra-base border border-nivarra-border px-4 py-2.5 text-xs font-bold text-nivarra-text-primary rounded-xl outline-none"
                     />
                   </div>
@@ -1026,7 +1040,10 @@ export default function SettingsPage() {
                     <input 
                       type="text" 
                       value={caregiverPhone}
-                      onChange={(e) => setCaregiverPhone(e.target.value)}
+                      onChange={(e) => {
+                        setCaregiverPhone(e.target.value);
+                        localStorage.setItem('nivarra_caregiver_phone', e.target.value);
+                      }}
                       className="w-full bg-nivarra-base border border-nivarra-border px-4 py-2.5 text-xs font-bold text-nivarra-text-primary rounded-xl outline-none"
                     />
                   </div>

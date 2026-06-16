@@ -1243,26 +1243,26 @@ export default function LandingPage({ onUnlock }: LandingPageProps) {
 
       {/* AMBER SUPPORT HELPLINE DIALOG */}
       {showHelpline && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/30 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-2xl p-8 max-w-sm w-full shadow-lg border border-slate-200 text-center relative text-left">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/75 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white dark:bg-[#1A1723] rounded-2xl p-8 max-w-sm w-full shadow-lg border border-slate-200 dark:border-slate-800 text-center relative text-left">
             <button 
               type="button"
               onClick={() => setShowHelpline(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 text-xl font-bold cursor-pointer border-none bg-transparent outline-none p-1"
+              className="absolute top-4 right-4 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 text-xl font-bold cursor-pointer border-none bg-transparent outline-none p-1"
             >
               &times;
             </button>
             <div className="w-16 h-16 bg-[#E8A94A]/10 text-[#E8A94A] rounded-full flex items-center justify-center mx-auto mb-4 font-bold">
               <Phone size={26} />
             </div>
-            <h3 className="text-xl font-black text-nivarra-text-primary mb-2 text-center">Connecting Support</h3>
-            <p className="text-xs text-nivarra-text-secondary leading-relaxed mb-6 font-normal text-center">
+            <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2 text-center">Connecting Support</h3>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-6 font-normal text-center">
               Our support helpline bridges you to a certified warm healthcare companion instantly. Safe space, confidential support.
             </p>
-            <div className="bg-[#E8A94A]/10 border border-[#E8A94A]/20 text-amber-600 p-4 rounded-xl font-black text-xl mb-4 text-center font-mono">
+            <div className="bg-[#E8A94A]/10 border border-[#E8A94A]/20 text-amber-600 dark:text-amber-400 p-4 rounded-xl font-black text-xl mb-4 text-center font-mono">
               {t('helpline.ph')}
             </div>
-            <p className="text-[10px] text-nivarra-text-muted uppercase tracking-widest leading-none font-bold text-center">
+            <p className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-widest leading-none font-bold text-center">
               TOLL-FREE &bull; AVAILABLE 24/7 &bull; ABSOLUTE PRIVACY
             </p>
           </div>

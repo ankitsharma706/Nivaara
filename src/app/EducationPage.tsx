@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useThemeLanguage } from '../lib/ThemeLanguageContext';
 import { 
   BookOpen, ChevronRight, CheckSquare, Sparkles, 
@@ -21,8 +22,10 @@ interface Article {
 }
 
 export default function EducationPage() {
-  const { t } = useThemeLanguage();
+  const { t, darkMode } = useThemeLanguage();
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
+  const [searchParams] = useSearchParams();
+  const qStr = searchParams.get('q') || '';
 
   // Support Keyboard Esc key to close article detailed panel
   useEffect(() => {
@@ -107,12 +110,27 @@ export default function EducationPage() {
     <div className="space-y-8 w-full pb-12 animate-fade-in text-nivarra-text-primary">
       
       {/* HEADER BAR */}
-      <div>
-        <span className="text-xs uppercase tracking-widest text-[#E8A94A] font-bold bg-[#E8A94A]/10 px-3 py-1 rounded-full text-[#D4A847]">MEDICALLY INFORMED READS</span>
-        <h1 className="text-3xl font-bold mt-2 text-nivarra-text-primary tracking-tight">Education Room</h1>
-        <p className="text-sm text-nivarra-text-secondary leading-relaxed font-normal mt-1.5 max-w-2xl">
-          Bridge clinical research with time-tested heritage wisdom. Customize a private consultation checklist ready for your next doctor visit.
-        </p>
+      <div 
+        className="bg-nivarra-surface dark:bg-[#231F2E] border border-nivarra-border/50 dark:border-white/5 rounded-[20px] shadow-card dark:shadow-[0_2px_16px_rgba(0,0,0,0.2)] p-6 md:p-8 relative overflow-hidden transition-all duration-300"
+        style={{
+          background: darkMode
+            ? 'linear-gradient(to right, rgba(196, 120, 158, 0.10) 0%, rgba(196, 120, 158, 0) 100%)'
+            : 'linear-gradient(to right, rgba(196, 120, 158, 0.06) 0%, rgba(196, 120, 158, 0) 100%)'
+        }}
+      >
+        <div className="absolute -top-12 -right-12 w-48 h-48 bg-[#C4789E]/5 rounded-full pointer-events-none" />
+        
+        <div className="max-w-2xl text-left space-y-2 relative z-10">
+          <span className="inline-block select-none px-3 py-1 text-[#C4789E] font-semibold text-[11px] uppercase tracking-[0.06em] rounded-full border border-[#C4789E]/20 bg-[#C4789E]/10 dark:bg-[#C4789E]/15 dark:border-[#C4789E]/25">
+            MEDICALLY INFORMED READS
+          </span>
+          <h1 className="font-sans font-bold text-3xl md:text-[32px] tracking-tight leading-tight select-text text-[var(--text-primary)]" style={{ color: 'var(--text-primary)' }}>
+            Education Room
+          </h1>
+          <p className="font-sans font-normal text-sm text-[#6B6578] dark:text-[#A09AAD] leading-relaxed select-text font-normal mt-1.5">
+            Bridge clinical research with time-tested heritage wisdom. Customize a private consultation checklist ready for your next doctor visit.
+          </p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -182,38 +200,54 @@ export default function EducationPage() {
 
             // LIST OF ARTICLES GRID
             <div className="space-y-4">
-              {articles.map(art => (
-                <div 
-                  key={art.id}
-                  onClick={() => setSelectedArticle(art)}
-                  className="bg-nivarra-surface rounded-[16px] shadow-card hover:shadow-float p-0 overflow-hidden border-0 transition-all cursor-pointer flex flex-row items-stretch"
-                >
-                  <div className="w-[120px] shrink-0 overflow-hidden relative">
-                    <img 
-                      src={art.image} 
-                      alt={art.title} 
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover rounded-none"
-                    />
-                  </div>
-                  <div className="p-4 flex-1 min-w-0 space-y-1.5 flex flex-col justify-center text-left">
-                    <span className="text-[9px] font-bold text-nivarra-rose tracking-widest uppercase">{art.category}</span>
-                    <h3 className="text-sm md:text-md font-bold text-nivarra-text-primary leading-snug line-clamp-2">
-                      {art.title}
-                    </h3>
-                    <p className="text-[11px] text-nivarra-text-secondary leading-normal font-normal">
-                      By {art.author.split(',')[0]}
-                    </p>
-                    <div className="flex items-center gap-2 text-[10px] text-nivarra-text-muted font-normal pt-1">
-                      <span>{art.readTime}</span>
-                      <span>&bull;</span>
-                      <span className="text-nivarra-rose hover:underline inline-flex items-center gap-0.5">
-                        Read essay <ChevronRight size={10} />
-                      </span>
+              {(() => {
+                const filteredArticles = articles.filter(art => {
+                  if (!qStr) return true;
+                  const lower = qStr.toLowerCase();
+                  return art.title.toLowerCase().includes(lower) || 
+                         art.category.toLowerCase().includes(lower) || 
+                         art.paragraphs.some(p => p.toLowerCase().includes(lower));
+                });
+                if (filteredArticles.length === 0) {
+                  return (
+                    <div className="text-center py-10 border border-dashed border-nivarra-border rounded-2xl text-nivarra-text-muted text-xs select-none bg-nivarra-surface">
+                      No matching articles found. Try another query like 'tissue' or 'estrogen'.
+                    </div>
+                  );
+                }
+                return filteredArticles.map(art => (
+                  <div 
+                    key={art.id}
+                    onClick={() => setSelectedArticle(art)}
+                    className="bg-nivarra-surface rounded-[16px] shadow-card hover:shadow-float p-0 overflow-hidden border-0 transition-all cursor-pointer flex flex-row items-stretch"
+                  >
+                    <div className="w-[120px] shrink-0 overflow-hidden relative">
+                      <img 
+                        src={art.image} 
+                        alt={art.title} 
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover rounded-none"
+                      />
+                    </div>
+                    <div className="p-4 flex-1 min-w-0 space-y-1.5 flex flex-col justify-center text-left">
+                      <span className="text-[9px] font-bold text-nivarra-rose tracking-widest uppercase">{art.category}</span>
+                      <h3 className="text-sm md:text-md font-bold text-nivarra-text-primary leading-snug line-clamp-2">
+                        {art.title}
+                      </h3>
+                      <p className="text-[11px] text-nivarra-text-secondary leading-normal font-normal">
+                        By {art.author.split(',')[0]}
+                      </p>
+                      <div className="flex items-center gap-2 text-[10px] text-nivarra-text-muted font-normal pt-1">
+                        <span>{art.readTime}</span>
+                        <span>&bull;</span>
+                        <span className="text-nivarra-rose hover:underline inline-flex items-center gap-0.5">
+                          Read essay <ChevronRight size={10} />
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ));
+              })()}
             </div>
 
           )}

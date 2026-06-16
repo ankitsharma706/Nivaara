@@ -18,7 +18,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 
 export default function DashboardPage() {
-  const { t, themeAccent } = useThemeLanguage();
+  const { t, themeAccent, darkMode } = useThemeLanguage();
   const navigate = useNavigate();
   const user = dbStore.getUser();
   const logs = dbStore.getLogs();
@@ -62,21 +62,33 @@ export default function DashboardPage() {
     <div className="space-y-6 w-full pb-12 animate-fade-in text-nivarra-text-primary">
       
       {/* HEADER CARD - greeting and ritual CTA */}
-      <div className="bg-nivarra-surface border border-nivarra-border dark:border-transparent backdrop-blur-md rounded-3xl shadow-card p-6 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div className="max-w-2xl">
-          <h1 className="font-sans text-3xl font-bold text-nivarra-text-primary mb-2">
+      <div 
+        className="bg-nivarra-surface dark:bg-[#231F2E] border border-nivarra-border/50 dark:border-white/5 rounded-[20px] shadow-card dark:shadow-[0_2px_16px_rgba(0,0,0,0.2)] p-6 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative overflow-hidden transition-all duration-300"
+        style={{
+          background: darkMode
+            ? 'linear-gradient(to right, rgba(196, 120, 158, 0.10) 0%, rgba(196, 120, 158, 0) 100%)'
+            : 'linear-gradient(to right, rgba(196, 120, 158, 0.06) 0%, rgba(196, 120, 158, 0) 100%)'
+        }}
+      >
+        <div className="absolute -top-12 -right-12 w-48 h-48 bg-[#C4789E]/5 rounded-full pointer-events-none" />
+        
+        <div className="max-w-2xl text-left space-y-3 relative z-10">
+          <span className="inline-block select-none px-3 py-1 text-[#C4789E] font-semibold text-[11px] uppercase tracking-[0.06em] rounded-full border border-[#C4789E]/20 bg-[#C4789E]/10 dark:bg-[#C4789E]/15 dark:border-[#C4789E]/25">
+            Tailored Health Insights
+          </span>
+          <h1 className="font-sans font-bold text-3xl md:text-[32px] tracking-tight leading-tight select-text text-[var(--text-primary)]" style={{ color: 'var(--text-primary)' }}>
             Welcome, {user.display_name}
           </h1>
-          <p className="text-sm text-nivarra-text-secondary leading-relaxed font-normal">
+          <p className="font-sans font-normal text-sm text-[#6B6578] dark:text-[#A09AAD] leading-relaxed select-text font-normal">
             Your Harmony Score has improved by 12% this week. You rested well last night (7.8 hours), and your tailored physical and dietary rituals are waiting.
           </p>
         </div>
         <button 
           onClick={() => setIsRitualModalOpen(true)}
-          className="bg-nivarra-rose hover:bg-nivarra-rose/95 text-white font-semibold text-sm px-6 py-3 rounded-full transition-all duration-200 shadow-float cursor-pointer flex items-center gap-2 shrink-0 self-stretch md:self-auto text-center justify-center border-none"
+          className="relative overflow-hidden bg-[#C4789E] hover:bg-[#b06087] text-white font-bold text-xs h-11 px-6 rounded-full transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2 shrink-0 self-stretch md:self-auto text-center shadow-md border-none outline-none"
         >
-          <span>{t('dashboard.ritual.btn')}</span>
-          <ArrowRight size={16} />
+          <span className="text-white">{t('dashboard.ritual.btn')}</span>
+          <ArrowRight size={16} className="text-white" />
         </button>
       </div>
 
@@ -440,40 +452,53 @@ export default function DashboardPage() {
 
       {/* RITUAL MODAL CONTROL */}
       {isRitualModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-md">
-          <div className="bg-white/75 dark:bg-[#131219]/75 border border-white/60 dark:border-white/10 backdrop-blur-xl rounded-3xl p-6 md:p-8 max-w-md w-full shadow-modal relative text-nivarra-text-primary">
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md animate-fade-in"
+          style={{ backgroundColor: darkMode ? 'rgba(15, 13, 20, 0.75)' : 'rgba(26, 21, 35, 0.5)' }}
+        >
+          <div 
+            className="bg-white dark:bg-[#1A1723] border border-[#EAE7F0] dark:border-white/10 rounded-3xl p-6 md:p-8 max-w-md w-full shadow-2xl relative"
+            style={{ backgroundColor: 'var(--surface)', color: 'var(--text-primary)' }}
+          >
             <button 
               onClick={() => setIsRitualModalOpen(false)}
-              className="absolute top-4 right-4 text-nivarra-text-muted hover:text-nivarra-text-primary text-xl font-bold cursor-pointer bg-transparent border-none"
+              className="absolute top-4 right-4 text-nivarra-text-muted hover:text-nivarra-text-primary text-xl font-bold cursor-pointer bg-transparent border-none focus:outline-none"
+              style={{ color: 'var(--text-muted)' }}
             >
               &times;
             </button>
             <div className="mb-6 text-center">
               <span className="text-[10px] font-bold tracking-widest text-[#C4789E] uppercase block mb-1">ALIGNMENT GUIDE</span>
-              <h3 className="font-sans text-2xl font-bold text-nivarra-text-primary">Today's Ritual</h3>
-              <p className="text-xs text-nivarra-text-secondary mt-1">Simple physical and herbal steps to balance core temperature.</p>
+              <h3 className="font-sans text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Today's Ritual</h3>
+              <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>Simple physical and herbal steps to balance core temperature.</p>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3.5">
               {rituals.map(rit => {
                 const isCompleted = completedRituals.includes(rit.id);
                 return (
                   <div 
                     key={rit.id}
                     onClick={() => handleToggleRitual(rit.id)}
-                    className={`p-4 rounded-2xl border transition-all cursor-pointer flex gap-3 ${isCompleted ? 'bg-nivarra-rose/5 border-[#C4789E]/40' : 'bg-nivarra-base border-nivarra-border hover:border-[#C4789E]/20'}`}
+                    className={`p-4 rounded-2xl border transition-all cursor-pointer flex gap-3 ${
+                      isCompleted 
+                        ? 'bg-[#C4789E]/10 dark:bg-[#C4789E]/15 border-[#C4789E]/40 dark:border-[#C4789E]/50' 
+                        : 'bg-[#F4F2FB] dark:bg-[#231F2E] border-[#EAE7F0] dark:border-white/10 hover:bg-[#EAE7F2] dark:hover:bg-[#2C273A]'
+                    }`}
                   >
                     <div className="pt-0.5 shrink-0">
-                      <CheckCircle size={18} className={isCompleted ? 'text-nivarra-rose' : 'text-nivarra-text-muted'} />
+                      <CheckCircle size={18} className={isCompleted ? 'text-[#C4789E]' : 'text-nivarra-text-muted'} />
                     </div>
                     <div>
                       <div className="flex justify-between items-center">
-                        <h4 className={`text-xs font-bold ${isCompleted ? 'text-nivarra-rose line-through opacity-70' : 'text-nivarra-text-primary'}`}>
+                        <h4 
+                          className={`text-xs font-bold ${isCompleted ? 'text-[#C4789E] line-through opacity-85' : 'text-[#1A1523] dark:text-[#F3F1F5]'}`}
+                        >
                           {rit.name}
                         </h4>
-                        <span className="text-[10px] font-semibold text-nivarra-text-muted whitespace-nowrap ml-2">{rit.duration}</span>
+                        <span className="text-[10px] font-semibold text-nivarra-text-muted whitespace-nowrap ml-2" style={{ color: 'var(--text-muted)' }}>{rit.duration}</span>
                       </div>
-                      <p className="text-[11px] text-nivarra-text-secondary mt-1 leading-relaxed">
+                      <p className="text-[11px] mt-1 leading-relaxed text-[#6B6578] dark:text-[#ADA8B6]">
                         {rit.desc}
                       </p>
                     </div>
@@ -485,7 +510,7 @@ export default function DashboardPage() {
             <div className="mt-8 flex gap-4">
               <button 
                 onClick={() => setIsRitualModalOpen(false)}
-                className="flex-1 border border-nivarra-border text-nivarra-text-secondary hover:bg-nivarra-base text-xs font-semibold py-3 rounded-full transition-colors cursor-pointer bg-transparent"
+                className="flex-1 bg-[#F4F2FB] dark:bg-[#231F2E] hover:opacity-90 border border-[#EAE7F0] dark:border-white/10 text-[#6B6578] dark:text-[#ADA8B6] text-xs font-semibold py-3 rounded-full transition-colors cursor-pointer"
               >
                 Close
               </button>
@@ -506,7 +531,7 @@ export default function DashboardPage() {
                   });
                   setIsRitualModalOpen(false);
                 }}
-                className="flex-1 bg-nivarra-rose hover:opacity-90 text-white text-xs font-semibold py-3 rounded-full shadow-card transition-opacity border-none cursor-pointer"
+                className="flex-1 bg-nivarra-rose hover:opacity-95 text-white text-xs font-semibold py-3 rounded-full shadow-card transition-all border-none cursor-pointer"
               >
                 Complete All & Log
               </button>

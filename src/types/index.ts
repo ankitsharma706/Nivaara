@@ -84,6 +84,7 @@ export interface JournalEntry {
   prompt_text: string;
   entry_text: string;
   word_count: number;
+  mood?: string;
 }
 
 export interface CompanionMessage {
@@ -107,6 +108,9 @@ export interface CirclePost {
   user_menopause_stage?: string;
   reactions?: Record<string, number>;
   user_has_reacted?: string[];
+  image_url?: string;
+  interest_tags?: string[];
+  parent_post_id?: string;
 }
 
 export interface CircleReaction {
@@ -184,6 +188,7 @@ export interface UserPreferences {
   language: 'EN' | 'HI';
   notification_preferences_json: string; // JSON string mapping settings
   care_partner_id: string;
+  journal_pin_hash?: string;
 }
 
 export interface Milestone {

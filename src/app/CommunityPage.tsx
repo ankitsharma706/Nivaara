@@ -23,7 +23,7 @@ interface ExtendedSpecialist extends SpecialistProfile {
 }
 
 export default function CommunityPage() {
-  const { t } = useThemeLanguage();
+  const { t, darkMode } = useThemeLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   
@@ -255,13 +255,26 @@ export default function CommunityPage() {
     <div className="space-y-6 w-full pb-12 animate-fade-in text-nivarra-text-primary">
       
       {/* PAGE HEADER */}
-      <div className="bg-nivarra-surface border border-nivarra-border/50 rounded-3xl p-6 md:p-8 shadow-card flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
-        <div className="space-y-1.5 max-w-2xl">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#5BAF97] bg-[#5BAF97]/10 px-3 py-1 rounded-full inline-block">
+      <div 
+        className="bg-nivarra-surface dark:bg-[#231F2E] border border-nivarra-border/50 dark:border-white/5 rounded-[20px] shadow-card dark:shadow-[0_2px_16px_rgba(0,0,0,0.2)] p-6 md:p-8 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 relative overflow-hidden transition-all duration-300"
+        style={{
+          background: darkMode
+            ? 'linear-gradient(to right, rgba(196, 120, 158, 0.10) 0%, rgba(196, 120, 158, 0) 100%)'
+            : 'linear-gradient(to right, rgba(196, 120, 158, 0.06) 0%, rgba(196, 120, 158, 0) 100%)'
+        }}
+      >
+        {/* Concentric premium circular designs */}
+        <div className="absolute -top-12 -right-12 w-48 h-48 bg-[#C4789E]/5 rounded-full pointer-events-none border border-[#C4789E]/10" />
+        <div className="absolute -top-6 -right-6 w-32 h-32 bg-[#C4789E]/3 rounded-full pointer-events-none border border-[#C4789E]/5" />
+        
+        <div className="space-y-3.5 max-w-2xl text-left relative z-10">
+          <span className="inline-block select-none px-3 py-1 text-[#C4789E] font-semibold text-[11px] uppercase tracking-[0.06em] rounded-full border border-[#C4789E]/20 bg-[#C4789E]/10 dark:bg-[#C4789E]/15 dark:border-[#C4789E]/25">
             SISTERHOOD &amp; SPECIALISTS
           </span>
-          <h1 className="text-3xl font-extrabold text-nivarra-text-primary tracking-tight">Community &amp; Support</h1>
-          <p className="text-sm text-nivarra-text-secondary leading-relaxed font-normal">
+          <h1 className="font-sans font-bold text-3xl md:text-[32px] tracking-tight leading-tight select-text text-[var(--text-primary)]" style={{ color: 'var(--text-primary)' }}>
+            Community &amp; Support
+          </h1>
+          <p className="font-sans font-normal text-sm text-[#6B6578] dark:text-[#A09AAD] leading-relaxed select-text font-normal">
             Take part in helpful anonymous discussions in our circles, or book safe remote sessions with verified coaches and specialists.
           </p>
         </div>
@@ -271,8 +284,8 @@ export default function CommunityPage() {
           <div 
             className="inline-flex items-center"
             style={{
-              background: 'var(--surface, #FFFFFF)',
-              border: '1px solid rgba(91, 175, 151, 0.2)',
+              background: darkMode ? '#231F2E' : '#F4F2FB',
+              border: darkMode ? '1px solid #24222E' : '1px solid #EAE7F0',
               borderRadius: '9999px',
               padding: '4px',
               gap: '2px',
@@ -302,9 +315,11 @@ export default function CommunityPage() {
                     padding: '8px 20px',
                     borderRadius: '9999px',
                     fontSize: '14px',
-                    fontWeight: isActive ? 500 : 400,
-                    color: isActive ? '#FFFFFF' : 'var(--nivarra-text-secondary, #6B6578)',
-                    transition: 'color 200ms ease',
+                    fontWeight: isActive ? 600 : 400,
+                    color: isActive 
+                      ? '#FFFFFF' 
+                      : (darkMode ? '#A09AAD' : '#6B6578'),
+                    transition: 'all 200ms ease',
                     background: 'transparent',
                     outline: 'none'
                   }}

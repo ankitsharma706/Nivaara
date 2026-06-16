@@ -1,7 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
+  --font-serif: 'Instrument Serif', serif;
+  --font-sans: 'Plus Jakarta Sans', sans-serif;
+  --font-display: 'Plus Jakarta Sans', sans-serif;
   --color-nivarra-base: var(--nivarra-base);
   --color-nivarra-surface: var(--nivarra-surface);
   --color-nivarra-surface-raised: var(--nivarra-surface-raised);
@@ -42,9 +45,6 @@
   --shadow-card: var(--nivarra-shadow-card);
   --shadow-modal: var(--nivarra-shadow-modal);
   --shadow-float: var(--nivarra-shadow-float);
-
-  --font-sans: 'Plus Jakarta Sans', sans-serif;
-  --font-display: 'Plus Jakarta Sans', sans-serif;
 }
 
 :root {
@@ -59,6 +59,7 @@
   --nivarra-base: var(--base);
   --nivarra-surface: var(--surface);
   --nivarra-surface-raised: var(--surface-raised);
+  --text-primary: #1A1523;
   --nivarra-text-primary: #1A1523;
   --nivarra-text-secondary: #6B6578;
   --nivarra-text-muted: #A09AAD;
@@ -83,6 +84,7 @@
   --nivarra-base: var(--base);
   --nivarra-surface: var(--surface);
   --nivarra-surface-raised: var(--surface-raised);
+  --text-primary: #F0EDF7;
   --nivarra-text-primary: #F3F1F5;
   --nivarra-text-secondary: #ADA8B6;
   --nivarra-text-muted: #7E798A;

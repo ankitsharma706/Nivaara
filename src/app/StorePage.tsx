@@ -4,9 +4,10 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useThemeLanguage } from '../lib/ThemeLanguageContext';
-import { Heart as PhosphorHeart } from 'phosphor-react';
+import { Heart as PhosphorHeart, Lightning, Star as PhosphorStar, TrendUp, Crown } from 'phosphor-react';
 import { initializeRazorpayPayment } from '../lib/integrations/razorpay';
 import { 
   ShoppingBag, Trash2, Heart, Check, RefreshCw, 
@@ -45,7 +46,9 @@ interface CartItem {
 }
 
 export function StorePage() {
-  const { t } = useThemeLanguage();
+  const { darkMode, t } = useThemeLanguage();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const qParam = searchParams.get('q') || '';
 
   // Primary navigation views: 'grid' | 'detail'
   const [viewState, setViewState] = useState<'grid' | 'detail'>('grid');
@@ -53,7 +56,24 @@ export function StorePage() {
 
   // States for search, sort and filter parameters
   const [activeCategory, setActiveCategory] = useState<string>('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(qParam);
+
+  // Sync searchQuery when qParam changes
+  useEffect(() => {
+    setSearchQuery(qParam);
+  }, [qParam]);
+
+  const handleSearchChange = (val: string) => {
+    setSearchQuery(val);
+    setSearchParams(prev => {
+      if (val) {
+        prev.set('q', val);
+      } else {
+        prev.delete('q');
+      }
+      return prev;
+    }, { replace: true });
+  };
   const [productTypeFilter, setProductTypeFilter] = useState<string>('all');
   const [priceRangeFilter, setPriceRangeFilter] = useState<string>('all');
   const [priceMin, setPriceMin] = useState<number>(0);
@@ -81,7 +101,7 @@ export function StorePage() {
   const [discountCode, setDiscountCode] = useState('');
   const [discountApplied, setDiscountApplied] = useState(false);
   const [checkoutComplete, setCheckoutComplete] = useState(false);
-  const [billingAddress, setBillingAddress] = useState({ name: 'Tanuja', phone: '9876543210', pin: '751019', street: 'Panchasakha Nagar, Dumduma Housing Colony, Bhubaneswar, Odisha' });
+  const [billingAddress, setBillingAddress] = useState({ name: 'Tanuja', phone: '0123456789', pin: '751019', street: 'Panchasakha Nagar, Dumduma Housing Colony, Bhubaneswar, Odisha' });
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [isAddressSaved, setIsAddressSaved] = useState(true);
 
@@ -179,7 +199,8 @@ export function StorePage() {
   };
 
   const calculateTotal = () => {
-    return calculateSubtotal() - calculateDiscount();
+    if (cart.length === 0) return 0;
+    return (calculateSubtotal() - calculateDiscount()) + 49;
   };
 
   const handleApplyDiscount = (e: React.FormEvent) => {
@@ -195,7 +216,7 @@ export function StorePage() {
   // Razorpay simulated payment Gateway States
   const [isRazorpayOpen, setIsRazorpayOpen] = useState(false);
   const [razorpayMethod, setRazorpayMethod] = useState<'upi' | 'card' | 'netbank' | 'wallet'>('upi');
-  const [upiId, setUpiId] = useState('tanuja@upi');
+  const [upiId, setUpiId] = useState('User@upi');
   const [cardNumber, setCardNumber] = useState('4111 2222 3333 4444');
   const [cardExpiry, setCardExpiry] = useState('12/28');
   const [cardCvv, setCardCvv] = useState('123');
@@ -298,6 +319,10 @@ export function StorePage() {
   const handleResetFilters = () => {
     setActiveCategory('all');
     setSearchQuery('');
+    setSearchParams(prev => {
+      prev.delete('q');
+      return prev;
+    }, { replace: true });
     setProductTypeFilter('all');
     setPriceRangeFilter('all');
     setPriceMin(200);
@@ -657,24 +682,6 @@ export function StorePage() {
         </div>
       )}
 
-      {/* ======================================= */}
-      {/* 1. UNIVERSAL BREADCRUMB trail */}
-      {/* ======================================= */}
-      <nav id="store-breadcrumb" className="text-[11px] text-nivarra-text-secondary select-none flex items-center gap-1.5 pt-2">
-        <span className="hover:text-nivarra-rose cursor-pointer transition-colors" onClick={() => window.location.hash = '#/dashboard'}>Dashboard</span>
-        <ChevronRight size={10} className="text-nivarra-text-muted" />
-        <span className="hover:text-nivarra-rose cursor-pointer transition-colors" onClick={() => { setViewState('grid'); setActiveCategory('all'); }}>Remedies Store</span>
-        {viewState === 'detail' && (
-          <>
-            <ChevronRight size={10} className="text-nivarra-text-muted" />
-            <span className="hover:text-nivarra-rose cursor-pointer transition-colors capitalize" onClick={() => setActiveCategory(selectedProduct?.category || 'all')}>{selectedProduct?.categoryLabel}</span>
-            <ChevronRight size={10} className="text-nivarra-text-muted" />
-            <span className="text-nivarra-text-primary font-bold truncate max-w-[140px]">{selectedProduct?.name}</span>
-          </>
-        )}
-      </nav>
-
-      {/* ======================================= */}
       {/* DETAIL WORKSPACE VIEW WITH STATE PRESERVATION */}
       {/* ======================================= */}
       {viewState === 'detail' && selectedProduct ? (
@@ -690,150 +697,222 @@ export function StorePage() {
             <span>BACK TO REMEDIES SHOP</span>
           </button>
 
-          {/* Product Layout cards structure */}
+          {/* Product Layout cards structure (Flipkart/Ecomm Style) */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
             
-            {/* Product image block */}
-            <div className="md:col-span-5 bg-nivarra-surface border border-nivarra-border rounded-3xl p-4 shadow-card">
-              <div className="aspect-square w-full rounded-2xl overflow-hidden bg-nivarra-base/10 relative">
-                <img 
-                  src={selectedProduct.image} 
-                  alt={selectedProduct.name} 
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover object-center"
-                />
-                
-                {/* Visual discount stickers */}
-                {selectedProduct.originalPrice && (
-                  <div className="absolute top-4 left-4 bg-rose-500 font-extrabold text-[10px] text-white px-3 py-1.5 rounded-lg shadow-sm border border-white/10 uppercase tracking-widest flex items-center gap-1">
-                    <Percent size={11} />
-                    <span>SAVE {Math.round(((selectedProduct.originalPrice - selectedProduct.price)/selectedProduct.originalPrice)*100)}%</span>
-                  </div>
-                )}
-
-                {/* Stock Tag on Image */}
-                <div className={`absolute top-4 right-4 text-[9px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-xs ${selectedProduct.isAvailable ? 'bg-emerald-500/90 text-white' : 'bg-rose-500/90 text-white'}`}>
-                  {selectedProduct.isAvailable ? 'In Stock' : 'Out of Stock'}
-                </div>
-              </div>
-
-              {/* Delivery Speed Card */}
-              <div className="mt-5 p-4 bg-nivarra-base/50 rounded-2xl border border-nivarra-border flex items-center gap-3.5 text-xs">
-                <div className="p-2.5 bg-[#E8A0B4]/10 rounded-xl text-nivarra-rose">
-                  <Truck size={18} />
-                </div>
-                <div>
-                  <span className="font-bold text-nivarra-text-primary block leading-none">Estimated Delivery Time</span>
-                  <span className="text-[10px] text-nivarra-text-secondary block mt-1 font-normal">Delivered to New Delhi / NHM within <strong className="text-emerald-600 dark:text-emerald-400 font-bold">2-3 Standard Business Days</strong>. No-contact discreet wrapping active.</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Product details and purchase blocks */}
-            <div className="md:col-span-7 bg-nivarra-surface border border-nivarra-border rounded-3xl p-6 md:p-8 shadow-card space-y-6">
-              
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[9px] font-bold text-nivarra-rose bg-nivarra-rose/10 px-2.5 py-1 rounded-full uppercase tracking-wider">
-                    {selectedProduct.categoryLabel}
-                  </span>
-                  <span className="text-[10px] text-[#5faf97] bg-[#5faf97]/10 px-2.5 py-1 rounded-full font-bold uppercase tracking-wider">
-                    {selectedProduct.benefitLabel}
-                  </span>
-                </div>
-                
-                <h1 className="text-2xl md:text-3xl font-black tracking-tight text-nivarra-text-primary mt-1 leading-tight select-all">
-                  {selectedProduct.name}
-                </h1>
-
-                {/* Star rating summaries */}
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-0.5 text-amber-400">
-                    {[1,2,3,4,5].map(step => (
-                      <Star key={step} size={15} fill={step <= Math.floor(selectedProduct.rating) ? 'currentColor' : 'none'} />
-                    ))}
-                  </div>
-                  <span className="text-xs font-bold text-nivarra-text-primary">{selectedProduct.rating} out of 5</span>
-                  <span className="text-nivarra-text-muted text-xs font-normal">({selectedProduct.reviewsCount} verified customer reviews)</span>
-                </div>
-              </div>
-
-              <div className="py-4 border-y border-nivarra-border flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] text-nivarra-text-secondary uppercase tracking-wider block font-bold">Remittance Fee</span>
-                  <div className="flex items-baseline gap-2 mt-1">
-                    <span className="text-3xl font-extrabold text-nivarra-text-primary select-all">₹{selectedProduct.price}</span>
-                    {selectedProduct.originalPrice && (
-                      <span className="text-sm font-semibold text-nivarra-text-muted line-through">₹{selectedProduct.originalPrice}</span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="text-right text-[11px] text-nivarra-text-secondary font-normal">
-                  <span className="block italic">Secure local packaging</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-bold block mt-0.5">Government Covered Subsidies</span>
-                </div>
-              </div>
-
-              {/* Formulation specification details */}
-              <div className="space-y-3 pt-2">
-                <h3 className="text-xs font-extrabold uppercase text-nivarra-text-secondary tracking-wider">Formulation &amp; Main Ingredients</h3>
-                <div className="p-4 bg-nivarra-base/80 rounded-2xl border border-nivarra-border space-y-2">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                    <div>
-                      <span className="text-[10px] text-nivarra-text-muted block">Product Classification</span>
-                      <span className="font-bold text-nivarra-text-primary">{selectedProduct.productTypeLabel}</span>
+            {/* Left Side: Product image and immediate buy buttons beneath */}
+            <div className="md:col-span-7 lg:col-span-8 space-y-5">
+              <div className="bg-white dark:bg-[#1E1B26] border border-nivarra-border rounded-3xl p-5 shadow-sm">
+                <div className="w-full rounded-2xl overflow-hidden bg-nivarra-base/10 relative h-[380px] lg:h-[450px]">
+                  <img 
+                    src={selectedProduct.image} 
+                    alt={selectedProduct.name} 
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-contain p-2"
+                  />
+                  
+                  {/* Visual discount stickers */}
+                  {selectedProduct.originalPrice && (
+                    <div className="absolute top-4 left-4 bg-rose-500 font-extrabold text-[10px] text-white px-3 py-1.5 rounded-lg shadow-sm border border-white/10 uppercase tracking-widest flex items-center gap-1 z-10">
+                      <Percent size={11} />
+                      <span>SAVE {Math.round(((selectedProduct.originalPrice - selectedProduct.price)/selectedProduct.originalPrice)*100)}%</span>
                     </div>
-                    <div>
-                      <span className="text-[10px] text-nivarra-text-muted block">Active Bio-Ingredients</span>
-                      <span className="font-bold text-nivarra-text-primary truncate block" title={selectedProduct.ingredients}>{selectedProduct.ingredients}</span>
-                    </div>
+                  )}
+
+                  {/* Stock Tag on Image */}
+                  <div className={`absolute top-4 right-4 text-[9px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-xs z-10 ${selectedProduct.isAvailable ? 'bg-emerald-500/90 text-white' : 'bg-rose-500/90 text-white'}`}>
+                    {selectedProduct.isAvailable ? 'In Stock' : 'Out of Stock'}
+                  </div>
+                </div>
+
+                {/* Delivery Speed Card */}
+                <div className="mt-4 p-4 bg-nivarra-base/40 rounded-2xl border border-nivarra-border flex items-center gap-3.5 text-xs">
+                  <div className="p-2.5 bg-nivarra-rose/10 rounded-xl text-nivarra-rose shrink-0">
+                    <Truck size={18} />
+                  </div>
+                  <div>
+                    <span className="font-bold text-nivarra-text-primary block leading-none">Estimated Delivery Speed</span>
+                    <span className="text-[11px] text-nivarra-text-secondary block mt-1 leading-relaxed font-normal">
+                      Delivered via express priority logistics inside <strong className="text-emerald-600 dark:text-emerald-400 font-bold">2-3 days</strong>. Secure, confidential wrapping and zero branding outer box guarantee.
+                    </span>
                   </div>
                 </div>
               </div>
 
-              {/* Product description overview */}
-              <div className="space-y-2.5">
-                <h3 className="text-xs font-extrabold uppercase text-nivarra-text-secondary tracking-wider">Clinical Description</h3>
-                <p className="text-xs md:text-sm text-nivarra-text-secondary font-normal leading-relaxed select-text">
-                  {selectedProduct.description}
-                </p>
-              </div>
-
-              {/* Immediate interaction buttons */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-nivarra-border/60">
+              {/* Core e-Commerce Checkout Buttons directly under image */}
+              <div className="flex flex-col sm:flex-row gap-3">
                 <button
                   type="button"
                   onClick={() => handleAddToCart(selectedProduct)}
-                  className="w-full bg-nivarra-rose hover:bg-[#b06087] dark:hover:bg-[#d68fb0] text-white font-extrabold text-xs py-4 rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-all border-none select-none shadow-xs"
+                  className="flex-1 h-12 bg-[#9B84C4] hover:bg-[#856cae] text-white font-extrabold text-xs py-3.5 rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-all border-none shadow-xs uppercase tracking-wider"
                 >
-                  <ShoppingBag size={14} />
+                  <ShoppingBag size={15} />
                   <span>ADD TO SHOPPING BASKET</span>
                 </button>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleToggleWishlist(selectedProduct.id, selectedProduct.name)}
-                    className={`flex-1 font-bold text-xs py-4 rounded-xl border flex items-center justify-center gap-1.5 transition-all cursor-pointer bg-nivarra-surface ${wishlist.includes(selectedProduct.id) ? 'border-red-500 text-red-500 font-black shadow-xs bg-red-500/[0.04]' : 'border-nivarra-border hover:border-red-500/40 text-nivarra-text-secondary'}`}
-                  >
-                    <Heart size={14} fill={wishlist.includes(selectedProduct.id) ? '#ef4444' : 'none'} className={wishlist.includes(selectedProduct.id) ? 'text-red-500' : ''} />
-                    <span>{wishlist.includes(selectedProduct.id) ? 'FAVORITED' : 'ADD FAVORITES'}</span>
-                  </button>
+                
+                <button
+                  type="button"
+                  onClick={() => handleToggleWishlist(selectedProduct.id, selectedProduct.name)}
+                  className={`flex-1 h-12 font-bold text-xs rounded-xl border flex items-center justify-center gap-1.5 transition-all cursor-pointer bg-white dark:bg-white/5 ${
+                    wishlist.includes(selectedProduct.id) 
+                      ? 'border-red-500 text-red-500 font-black bg-red-500/[0.04]' 
+                      : 'border-nivarra-border hover:border-red-500/40 text-nivarra-text-secondary'
+                  }`}
+                >
+                  <Heart size={15} fill={wishlist.includes(selectedProduct.id) ? '#ef4444' : 'none'} className={wishlist.includes(selectedProduct.id) ? 'text-red-500' : ''} />
+                  <span>{wishlist.includes(selectedProduct.id) ? 'FAVORITED' : 'ADD TO FAVOURITES'}</span>
+                </button>
+                
+                <button
+                  type="button"
+                  onClick={() => handleToggleCompare(selectedProduct)}
+                  className={`w-12 h-12 border rounded-xl flex items-center justify-center transition-all cursor-pointer shrink-0 ${
+                    compareList.some(p => p.id === selectedProduct.id) 
+                      ? 'border-amber-500 bg-amber-500/5 text-amber-500' 
+                      : 'border-nivarra-border hover:border-amber-500/30 text-nivarra-text-secondary'
+                  }`}
+                  title="Compare product"
+                >
+                  <Scale size={16} />
+                </button>
+              </div>
+            </div>
+
+            {/* Right Side: Product details, formulation and description (Slightly smaller, 5-col on MD) */}
+            <div className="md:col-span-5 space-y-6">
+              <div className="bg-white dark:bg-[#1E1B26] border border-nivarra-border rounded-3xl p-6 shadow-sm space-y-5 text-left">
+                
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[9px] font-bold text-nivarra-rose bg-nivarra-rose/10 px-2.5 py-1 rounded-full uppercase tracking-wider">
+                      {selectedProduct.categoryLabel}
+                    </span>
+                    <span className="text-[10px] text-[#5faf97] bg-[#5faf97]/10 px-2.5 py-1 rounded-full font-bold uppercase tracking-wider">
+                      {selectedProduct.benefitLabel}
+                    </span>
+                  </div>
                   
-                  <button
-                    type="button"
-                    onClick={() => handleToggleCompare(selectedProduct)}
-                    className={`p-3 border rounded-xl flex items-center justify-center transition-all cursor-pointer ${compareList.some(p => p.id === selectedProduct.id) ? 'border-amber-500 bg-amber-500/5 text-amber-500' : 'border-nivarra-border hover:border-amber-500/30 text-nivarra-text-secondary'}`}
-                    title="Compare product"
-                  >
-                    <Scale size={15} />
-                  </button>
+                  <h1 className="text-xl lg:text-2xl font-black tracking-tight text-sans text-neutral-950 dark:text-zinc-50 leading-tight select-all">
+                    {selectedProduct.name}
+                  </h1>
+
+                  {/* Star rating summaries */}
+                  <div className="flex items-center gap-2 pt-0.5">
+                    <div className="flex items-center gap-0.5 text-amber-400">
+                      {[1,2,3,4,5].map(step => (
+                        <Star key={step} size={13} fill={step <= Math.floor(selectedProduct.rating) ? 'currentColor' : 'none'} />
+                      ))}
+                    </div>
+                    <span className="text-[11px] font-semibold text-nivarra-text-primary">{selectedProduct.rating} / 5</span>
+                    <span className="text-nivarra-text-secondary text-[11px] font-normal">({selectedProduct.reviewsCount} verified reviews)</span>
+                  </div>
+                </div>
+
+                <div className="py-4 border-y border-nivarra-border/60 flex items-center justify-between">
+                  <div>
+                    <span className="text-[10px] text-nivarra-text-secondary uppercase tracking-wider block font-bold">Standard Remittance Price</span>
+                    <div className="flex items-baseline gap-2 mt-1">
+                      {/* Price is 100% solid pure black color in light mode for visible clarity */}
+                      <span className="text-2xl font-black text-black dark:text-neutral-50 select-all">₹{selectedProduct.price}</span>
+                      {selectedProduct.originalPrice && (
+                        <span className="text-xs font-semibold text-slate-400 line-through">₹{selectedProduct.originalPrice}</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="text-right text-[10px] text-nivarra-text-secondary font-normal">
+                    <span className="block italic">Secure packaging</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-bold block mt-0.5">NHM Covered Subsidies</span>
+                  </div>
+                </div>
+
+                {/* Formulation Details */}
+                <div className="space-y-2.5">
+                  <h3 className="text-[11px] font-extrabold uppercase text-nivarra-text-secondary tracking-wider">Formulation Specification</h3>
+                  <div className="p-3.5 bg-nivarra-base/50 rounded-xl border border-nivarra-border space-y-2 text-xs">
+                    <div>
+                      <span className="text-[10px] text-nivarra-text-secondary block">Classification</span>
+                      <span className="font-bold text-nivarra-text-primary">{selectedProduct.productTypeLabel}</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-nivarra-text-secondary block font-normal">Active ingredients</span>
+                      <span className="font-semibold text-nivarra-text-primary truncate block" title={selectedProduct.ingredients}>{selectedProduct.ingredients}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Clinical description */}
+                <div className="space-y-2 pt-1">
+                  <h3 className="text-[11px] font-extrabold uppercase text-nivarra-text-secondary tracking-wider">Clinical Description</h3>
+                  <p className="text-[12.5px] text-slate-700 dark:text-zinc-300 font-normal leading-relaxed select-text">
+                    {selectedProduct.description}
+                  </p>
                 </div>
               </div>
-
             </div>
 
           </div>
+
+          {/* RELATED PRODUCTS GALLERY (Flipkart/Myntra/Amazon style slider row above reviews) */}
+          {(() => {
+            const getRelatedProducts = () => {
+              let list = products.filter(p => p.id !== selectedProduct.id);
+              const sameCategory = list.filter(p => p.category === selectedProduct.category);
+              if (sameCategory.length >= 4) {
+                return sameCategory.slice(0, 4);
+              }
+              const differentCategory = list.filter(p => p.category !== selectedProduct.category);
+              return [...sameCategory, ...differentCategory].slice(0, 4);
+            };
+            const relatedProducts = getRelatedProducts();
+            return (
+              <div className="bg-white dark:bg-[#1E1B26] rounded-3xl border border-nivarra-border p-6 shadow-sm space-y-5">
+                <div className="flex justify-between items-center select-none pb-2 border-b border-nivarra-border/50 text-left">
+                  <div>
+                    <h3 className="text-xs font-black uppercase text-[#c4789e] tracking-wider">PRODUCTS YOU MAY ALSO LIKE</h3>
+                    <p className="text-[11px] text-nivarra-text-secondary mt-0.5">Explore matching ayurvedic ingredients and women wellness essentials.</p>
+                  </div>
+                  <span className="text-[10px] font-bold text-nivarra-rose bg-nivarra-rose/10 px-2.5 py-1 rounded-full uppercase tracking-wider hidden sm:inline-block">Curated for You</span>
+                </div>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                  {relatedProducts.map(prod => (
+                    <div 
+                      key={prod.id}
+                      onClick={() => {
+                        setSelectedProduct(prod);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="bg-[#faf9fc] dark:bg-white/5 border border-nivarra-border/60 hover:border-[#c4789e]/45 rounded-2xl p-3.5 cursor-pointer group transition-all flex flex-col justify-between text-left"
+                    >
+                      <div className="aspect-[4/3] w-full rounded-xl overflow-hidden bg-nivarra-base/15">
+                        <img 
+                          src={prod.image} 
+                          alt={prod.name} 
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover transition-transform group-hover:scale-[1.02] duration-300"
+                        />
+                      </div>
+                      <div className="mt-3.5 flex-1 flex flex-col justify-between">
+                        <div>
+                          <span className="text-[9px] font-extrabold text-[#e8a94a] bg-[#e8a94a]/10 px-2 py-0.5 rounded capitalize">{prod.category}</span>
+                          <h4 className="text-xs font-bold text-neutral-900 dark:text-zinc-50 mt-1.5 line-clamp-1 group-hover:text-[#c4789e] transition-colors">{prod.name}</h4>
+                          <p className="text-[11px] text-nivarra-text-secondary line-clamp-2 mt-1 leading-relaxed font-normal">{prod.description}</p>
+                        </div>
+                        <div className="mt-4 pt-2 border-t border-nivarra-border/30 flex items-center justify-between">
+                          <span className="text-xs font-black text-black dark:text-neutral-50 select-none">₹{prod.price}</span>
+                          <div className="flex items-center gap-0.5 text-amber-400 text-[10.5px]">
+                            <Star size={11} fill="currentColor" />
+                            <span className="font-bold text-amber-500 ml-0.5">{prod.rating}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Dedicated reviews breakdown and details section */}
           <div className="bg-nivarra-surface rounded-3xl border border-nivarra-border p-6 shadow-card space-y-6">
@@ -900,26 +979,38 @@ export function StorePage() {
         // =======================================
         // GRID CATALOG SYSTEM WITH ADVANCED SIDEBAR & SIDE-DRAWER
         // =======================================
-        <div id="remedies-grid-view" className="space-y-6">
-          
-          {/* APOTHECARY BANNER */}
-          <div className="bg-nivarra-surface border border-nivarra-border p-6 md:p-8 rounded-3xl shadow-card flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-            <div className="space-y-1">
-              <span className="text-[9px] uppercase tracking-widest text-[#c4789e] font-extrabold bg-[#E8A0B4]/10 px-3 py-1 rounded-full">WELLNESS STORE</span>
-              <h1 className="text-2xl md:text-3xl font-black mt-2 text-nivarra-text-primary tracking-tight">Menopause Store</h1>
-              <p className="text-xs md:text-sm text-nivarra-text-secondary leading-relaxed font-normal max-w-2xl mt-1.5">
+        <div id="remedies-grid-view" className="space-y-6">          {/* REDESIGNED APOTHECARY HERO BANNER */}
+          <div 
+            className="bg-nivarra-surface dark:bg-[#231F2E] border border-nivarra-border/50 dark:border-white/5 rounded-[20px] shadow-card dark:shadow-[0_2px_16px_rgba(0,0,0,0.2)] p-6 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative overflow-hidden transition-all duration-300"
+            style={{
+              background: darkMode
+                ? 'linear-gradient(to right, rgba(196, 120, 158, 0.10) 0%, rgba(196, 120, 158, 0) 100%)'
+                : 'linear-gradient(to right, rgba(196, 120, 158, 0.06) 0%, rgba(196, 120, 158, 0) 100%)'
+            }}
+          >
+            <div className="absolute -top-12 -right-12 w-48 h-48 bg-[#C4789E]/5 rounded-full pointer-events-none" />
+            
+            {/* Left Column Content */}
+            <div className="space-y-3.5 text-left max-w-xl relative z-10">
+              <span className="inline-block select-none px-3 py-1 text-[#C4789E] font-semibold text-[11px] uppercase tracking-[0.06em] rounded-full border border-[#C4789E]/20 bg-[#C4789E]/10 dark:bg-[#C4789E]/15 dark:border-[#C4789E]/25">
+                WELLNESS APOTHECARY
+              </span>
+              <h1 className="font-sans font-bold text-3xl md:text-[32px] tracking-tight leading-tight select-text text-[var(--text-primary)]" style={{ color: 'var(--text-primary)' }}>
+                Menopause Store
+              </h1>
+              <p className="font-sans font-normal text-sm text-[#6B6578] dark:text-[#A09AAD] leading-relaxed select-text font-normal">
                 Explore medically supervised bio-remediations: cooling phytoestrogen herbs, thermal Phase-change sleep inserts, and estrogen-free membrane lipids.
               </p>
             </div>
 
-            {/* Float Compare / Cart Button summaries */}
-            <div className="flex select-none items-center gap-2">
+            {/* Right Column: Actions & Integrated Cart/Compare */}
+            <div className="flex flex-col items-center md:items-end gap-3 shrink-0 w-full md:w-auto">
               {compareList.length > 0 && (
                 <button 
                   onClick={() => setCompareModalOpen(true)}
-                  className="bg-amber-500 hover:bg-amber-600 text-white p-3 rounded-xl flex items-center gap-1.5 text-xs font-bold transition-all cursor-pointer shadow-xs border-none"
+                  className="w-[160px] h-[38px] bg-amber-500 hover:bg-amber-600 text-white rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold transition-all cursor-pointer shadow-md border-none"
                 >
-                  <Scale size={16} />
+                  <Scale size={14} />
                   <span>Compare ({compareList.length})</span>
                 </button>
               )}
@@ -927,15 +1018,112 @@ export function StorePage() {
               <button 
                 id="btn-view-cart"
                 onClick={() => setIsCartOpen(true)}
-                className="relative bg-nivarra-surface border border-nivarra-border/80 hover:border-nivarra-rose/40 hover:text-nivarra-rose p-3 rounded-xl shadow-card flex items-center gap-2.5 text-xs font-bold transition-all cursor-pointer text-nivarra-text-primary"
+                className={`w-[160px] text-left hover:scale-[1.02] cursor-pointer border transition-all flex flex-col gap-1 select-none p-4 rounded-2xl ${
+                  darkMode 
+                    ? 'bg-white/10 border-white/20 text-[#F4F1F6] hover:bg-white/15' 
+                    : 'bg-white border-slate-200 text-slate-800 shadow-xs hover:border-[#c4789e]/40'
+                }`}
+                style={{
+                  backdropFilter: 'blur(12px)',
+                  WebkitBackdropFilter: 'blur(12px)',
+                }}
               >
-                <ShoppingBag size={18} className="text-nivarra-rose shrink-0" />
-                <span>My Cart</span>
-                <span className="bg-nivarra-rose text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold shadow-xs">
-                  {cart.reduce((sum, item) => sum + item.quantity, 0)}
-                </span>
+                <div className="flex justify-between items-center w-full">
+                  <div className={`p-1.5 rounded-lg shrink-0 ${
+                    darkMode ? 'bg-white/20 text-white' : 'bg-[#c4789e]/10 text-[#c4789e]'
+                  }`}>
+                    <ShoppingBag size={18} className="shrink-0" />
+                  </div>
+                  <span className={`text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold shadow-xs ${
+                    darkMode ? 'bg-white text-nivarra-rose' : 'bg-[#c4789e] text-white'
+                  }`}>
+                    {cart.reduce((sum, item) => sum + item.quantity, 0)}
+                  </span>
+                </div>
+                <div className="mt-2.5 text-left">
+                  <span className={`text-[11px] font-bold block uppercase tracking-wider ${
+                    darkMode ? 'text-white/60' : 'text-slate-400'
+                  }`}>My Cart</span>
+                  <span className="text-sm font-black text-black dark:text-white">{cart.length === 0 ? 'Empty' : `${cart.reduce((sum, item) => sum + item.quantity, 0)} Items`}</span>
+                </div>
               </button>
             </div>
+          </div>
+
+          {/* OFFERS AND QUICK CATEGORIES (FLIPKART/AMAZON ICON-WITH-TEXT STYLE) */}
+          <div 
+            id="offers-quick-nav-row" 
+            className="grid grid-cols-4 gap-2 md:gap-6 py-4 px-1 select-none"
+          >
+            {[
+              {
+                id: 'sale',
+                label: 'Flash Sale',
+                subLabel: 'Up to 30% Off',
+                tag: 'Supplements',
+                iconColorClass: 'text-amber-600 dark:text-amber-400',
+                bgColorClass: 'bg-amber-500/10 border-amber-500/20 dark:bg-amber-500/15 dark:border-amber-500/30',
+                icon: Lightning,
+                fullText: 'Flash Sale — Up to 30% off Supplements',
+              },
+              {
+                id: 'arrival',
+                label: 'New Arrivals',
+                subLabel: 'Intimate Care',
+                tag: 'Wellness Range',
+                iconColorClass: 'text-emerald-600 dark:text-emerald-400',
+                bgColorClass: 'bg-emerald-500/10 border-emerald-500/20 dark:bg-emerald-500/15 dark:border-emerald-500/30',
+                icon: PhosphorStar,
+                fullText: 'New Arrivals — Intimate Wellness Range',
+              },
+              {
+                id: 'trends',
+                label: 'Trending Now',
+                subLabel: 'PCM Cushion',
+                tag: 'Cooling Inserts',
+                iconColorClass: 'text-sky-600 dark:text-sky-400',
+                bgColorClass: 'bg-sky-500/10 border-sky-500/20 dark:bg-sky-500/15 dark:border-sky-500/30',
+                icon: TrendUp,
+                fullText: 'Trending — PCM Cooling Inserts',
+              },
+              {
+                id: 'members',
+                label: 'Early Access',
+                subLabel: 'Plus Members',
+                tag: 'Exclusive early benefits',
+                iconColorClass: 'text-violet-600 dark:text-violet-400',
+                bgColorClass: 'bg-violet-500/10 border-violet-500/20 dark:bg-violet-500/15 dark:border-violet-500/30',
+                icon: Crown,
+                fullText: 'Plus Members — Exclusive Early Access',
+              }
+            ].map((offer) => (
+              <div
+                key={offer.id}
+                onClick={() => triggerToast(`Offer activated: ${offer.fullText.split(' — ')[0]}`)}
+                className="flex flex-col items-center justify-start text-center cursor-pointer group shrink-0 transition-transform duration-200"
+              >
+                {/* Premium circular design wrap */}
+                <div className="p-1 rounded-full border border-slate-200/55 dark:border-white/10 group-hover:border-[#C4789E]/40 transition-all duration-300">
+                  {/* Circular minimalist icon container wrapper */}
+                  <div 
+                    className={`w-11 h-11 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all border shadow-xs group-hover:scale-105 group-hover:shadow-md relative overflow-hidden ${offer.bgColorClass} ${offer.iconColorClass}`}
+                  >
+                    <div className="absolute top-0 right-0 w-8 h-8 bg-current opacity-[0.06] rounded-full pointer-events-none" />
+                    <offer.icon size={18} weight="bold" />
+                  </div>
+                </div>
+                
+                {/* Category metadata labels */}
+                <div className="mt-2 text-center select-none flex flex-col items-center">
+                  <span className="text-[12px] font-bold tracking-tight text-black dark:text-white group-hover:text-[#C4789E] transition-colors leading-tight">
+                    {offer.label}
+                  </span>
+                  <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-1 whitespace-nowrap leading-none">
+                    {offer.subLabel}
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
 
           <div className="flex flex-col lg:flex-row gap-6 items-start w-full">
@@ -974,7 +1162,7 @@ export function StorePage() {
                     type="text"
                     placeholder="Search remedies..."
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e) => handleSearchChange(e.target.value)}
                     className="w-full bg-nivarra-base border border-nivarra-border text-[13px] font-normal pl-[36px] pr-[12px] py-2 focus:ring-0 focus:border-nivarra-rose outline-none"
                     style={{ borderRadius: '12px', height: '40px' }}
                   />
@@ -1116,7 +1304,7 @@ export function StorePage() {
                       type="range"
                       min="0"
                       max="5000"
-                      step="50"
+                      step="100"
                       value={priceMin}
                       onChange={(e) => {
                         const val = Math.min(Number(e.target.value), priceMax - 50);
@@ -1128,7 +1316,7 @@ export function StorePage() {
                       type="range"
                       min="0"
                       max="5000"
-                      step="50"
+                      step="100"
                       value={priceMax}
                       onChange={(e) => {
                         const val = Math.max(Number(e.target.value), priceMin + 50);
@@ -1394,7 +1582,7 @@ export function StorePage() {
                               <span className="text-[11px] font-[600] tracking-[0.06em] uppercase text-[#C4789E] block select-none">
                                 {prod.categoryLabel}
                               </span>
-                              <div className="flex items-center gap-1 text-[11px] font-bold text-nivarra-text-secondary">
+                              <div className="flex items-center gap-1 text-[11px] font-bold text-slate-800 dark:text-slate-300">
                                 <Star size={11} fill="currentColor" className="text-amber-400 shrink-0" />
                                 <span>{prod.rating}</span>
                               </div>
@@ -1402,7 +1590,7 @@ export function StorePage() {
                             
                             <h3 
                               onClick={() => handleProductClick(prod)}
-                              className="text-[16px] font-[500] text-nivarra-text-primary hover:text-nivarra-rose leading-snug cursor-pointer block select-text transition-colors mt-1"
+                              className="text-[16px] font-bold text-black dark:text-white hover:text-[#c4789e] dark:hover:text-rose-400 leading-snug cursor-pointer block select-text transition-colors mt-1"
                               style={{
                                 display: '-webkit-box',
                                 WebkitLineClamp: 2,
@@ -1414,7 +1602,7 @@ export function StorePage() {
                               {prod.name}
                             </h3>
 
-                            <p className="text-[13px] text-nivarra-text-secondary leading-[1.6] font-normal line-clamp-2 mt-[6px]">
+                            <p className="text-[13px] text-slate-800 dark:text-slate-350 leading-[1.6] font-normal line-clamp-2 mt-[6px]">
                               {prod.description}
                             </p>
                           </div>
@@ -1422,9 +1610,9 @@ export function StorePage() {
                           {/* Pricing and cart triggers */}
                           <div className="pt-3 border-t border-nivarra-border/50">
                             <div className="mt-[12px] flex items-center">
-                              <span className="text-[18px] font-[600] text-nivarra-text-primary select-all">₹{prod.price}</span>
+                              <span className="text-[18px] font-black text-black dark:text-[#F0EDF7] select-all">₹{prod.price}</span>
                               {prod.originalPrice && (
-                                <span className="text-[13px] font-normal text-nivarra-text-muted line-through ml-[8px]">₹{prod.originalPrice}</span>
+                                <span className="text-[13px] font-normal text-slate-500 dark:text-slate-400 line-through ml-[8px]">₹{prod.originalPrice}</span>
                               )}
                             </div>
 
@@ -1514,7 +1702,7 @@ export function StorePage() {
                         </div>
                         <div className="space-y-0.5">
                           <h4 className="font-bold text-nivarra-text-primary truncate block">{item.name}</h4>
-                          <span className="font-extrabold text-nivarra-rose">₹{item.price}</span>
+                          <span className="font-extrabold text-black dark:text-[#F0EDF7]">₹{item.price}</span>
                         </div>
                       </div>
                     ))}
@@ -1533,8 +1721,8 @@ export function StorePage() {
       {/* SHOPPING CART DRAWER / OVERLAY */}
       {/* ======================================= */}
       {isCartOpen && (
-        <div className="fixed inset-0 z-40 flex justify-end bg-black/45 backdrop-blur-xs animate-fade-in">
-          <div className="bg-nivarra-surface w-full max-w-md h-full shadow-2xl border-l border-nivarra-border/20 flex flex-col justify-between p-6 md:p-8 animate-slide-in relative text-left">
+        <div className="fixed right-0 bottom-0 z-40 flex justify-end bg-black/45 backdrop-blur-xs animate-fade-in" style={{ top: '120px', height: 'calc(100vh - 120px)', left: 0 }}>
+          <div className="bg-white dark:bg-[#1A1723] w-full max-w-md h-full shadow-2xl border-l border-nivarra-border/20 flex flex-col justify-between p-6 md:p-8 animate-slide-in relative text-left">
             
             {/* Header with Close Pill */}
             <div className="flex items-center justify-between border-b border-nivarra-border pb-4 pt-2">
@@ -1583,23 +1771,23 @@ export function StorePage() {
 
               // DYNAMIC BASKET
               <>
-                <div className="flex-1 overflow-y-auto py-6 space-y-4 scrollbar-none">
+                <div className="flex-1 overflow-y-auto p-4 my-2 space-y-4 scrollbar-none bg-[#F4F2FB] dark:bg-[#231F2E] rounded-2xl">
                   {cart.map(item => (
-                    <div key={item.product.id} className="p-3 bg-nivarra-base rounded-xl border border-nivarra-border flex gap-3 items-center justify-between">
-                      <div className="flex items-center gap-3 min-w-0">
+                    <div key={item.product.id} className="p-3 bg-white dark:bg-[#1A1723] rounded-[12px] shadow-card flex gap-3 items-center justify-between">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
                         <img 
                           src={item.product.image} 
                           alt={item.product.name} 
                           referrerPolicy="no-referrer"
                           className="w-12 h-12 rounded-xl object-cover border border-nivarra-border shrink-0"
                         />
-                        <div className="min-w-0">
-                          <h4 className="text-xs font-bold text-nivarra-text-primary truncate max-w-[140px]">{item.product.name}</h4>
-                          <span className="text-[10.5px] text-nivarra-rose font-black block">₹{item.product.price}</span>
+                        <div className="min-w-0 flex-1 flex flex-col">
+                          <h4 className="text-xs font-bold text-nivarra-text-primary flex-1 min-w-0 truncate" title={item.product.name}>{item.product.name}</h4>
+                          <span className="text-[10.5px] text-black dark:text-[#F0EDF7] font-black block">₹{item.product.price}</span>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 shrink-0">
                         <div className="flex items-center border border-nivarra-border rounded-xl bg-nivarra-surface overflow-hidden">
                           <button 
                             type="button"
@@ -1810,7 +1998,7 @@ export function StorePage() {
                     type="text"
                     placeholder="Organic herb, oils, PCM..."
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e) => handleSearchChange(e.target.value)}
                     className="w-full bg-nivarra-base border border-nivarra-border rounded-xl px-3 py-2 text-xs text-nivarra-text-primary outline-none"
                   />
                 </div>
@@ -2040,7 +2228,7 @@ export function StorePage() {
                       <div className="h-10 text-nivarra-text-primary font-medium">{item.categoryLabel}</div>
                       
                       <div className="md:hidden font-bold text-[9px] uppercase tracking-wider text-nivarra-text-muted block mt-1">Price</div>
-                      <div className="h-10 text-nivarra-rose font-extrabold text-sm">₹{item.price}</div>
+                      <div className="h-10 text-black dark:text-[#F0EDF7] font-extrabold text-sm">₹{item.price}</div>
                       
                       <div className="md:hidden font-bold text-[9px] uppercase tracking-wider text-nivarra-text-muted block mt-1">Ingredients</div>
                       <div className="h-10 text-nivarra-text-primary text-[11px] line-clamp-2 md:line-clamp-none font-medium text-left" title={item.ingredients}>{item.ingredients}</div>
@@ -2079,12 +2267,12 @@ export function StorePage() {
       {/* 4. SIMULATED PAYMENT GATEWAY MODAL (RAZORPAY) */}
       {/* ======================================= */}
       {isRazorpayOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-in text-left">
-          <div className="bg-[#0f111e] text-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-800 p-6 space-y-5 flex flex-col justify-between overflow-hidden relative font-sans">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 animate-fade-in text-left" style={{ backgroundColor: 'rgba(0, 0, 0, 0.7)' }}>
+          <div className="bg-[#0f111e] text-white w-full max-w-[480px] rounded-3xl shadow-2xl border border-slate-800 p-6 flex flex-col justify-between overflow-hidden relative font-sans" style={{ maxHeight: '80vh' }}>
             <span className="absolute -right-12 -top-12 w-28 h-28 bg-blue-500/10 rounded-full blur-2xl pointer-events-none" />
             
             {/* Razorpay Header */}
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3.5 relative z-10">
+            <div className="flex justify-between items-center border-b border-slate-800 pb-3.5 relative z-10 shrink-0">
               <div className="flex items-center gap-1.5 select-none">
                 <span className="bg-blue-600 text-white p-1 px-2 rounded-md text-xs font-black tracking-wide leading-none uppercase">R</span>
                 <div>
@@ -2104,7 +2292,7 @@ export function StorePage() {
             {paymentSuccess ? (
               
               // SUCCESS
-              <div className="text-center py-10 space-y-4 relative z-10 animate-fade-in">
+              <div className="text-center py-10 space-y-4 relative z-10 animate-fade-in flex-1 flex flex-col justify-center">
                 <div className="w-14 h-14 bg-emerald-500/15 text-emerald-400 rounded-full flex items-center justify-center mx-auto border border-emerald-500/20">
                   <Check size={26} />
                 </div>
@@ -2117,114 +2305,116 @@ export function StorePage() {
             ) : (
 
               // PAYMENT IN PROGRESS / GATEWAY CHOICES
-              <>
-                <div className="text-center py-2 bg-blue-600/10 border border-blue-500/20 rounded-xl relative z-10">
-                  <span className="text-[10px] text-blue-400 block uppercase font-black tracking-widest leading-none mb-1">Amount to Remit</span>
-                  <span className="text-2xl font-black tracking-wider text-slate-200 select-all">₹{calculateTotal()}</span>
-                </div>
+              <div className="flex-1 flex flex-col min-h-0 space-y-4 mt-4 relative z-10">
+                <div className="flex-1 overflow-y-auto space-y-4 pr-1 scrollbar-none min-h-0">
+                  <div className="text-center py-2 bg-blue-600/10 border border-blue-500/20 rounded-xl">
+                    <span className="text-[10px] text-blue-400 block uppercase font-black tracking-widest leading-none mb-1">Amount to Remit</span>
+                    <span className="text-2xl font-black tracking-wider text-slate-200 select-all">₹{calculateTotal()}</span>
+                  </div>
 
-                {/* Razorpay Tabs */}
-                <div className="grid grid-cols-4 gap-1 relative z-10 select-none">
-                  {[
-                    { id: 'upi', label: 'UPI / GPay', icon: QrCode },
-                    { id: 'card', label: 'Card Payment', icon: CreditCard },
-                    { id: 'netbank', label: 'NetBank', icon: Landmark },
-                    { id: 'wallet', label: 'Wallet', icon: Wallet }
-                  ].map(tab => {
-                    const TabIcon = tab.icon;
-                    const isActive = razorpayMethod === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setRazorpayMethod(tab.id as any)}
-                        className={`py-2 p-1 rounded-xl text-[9px] font-bold flex flex-col items-center justify-center gap-1 transition-all border-none cursor-pointer ${isActive ? 'bg-blue-600 text-white' : 'bg-[#181B2E] text-gray-400 hover:bg-[#20253F]'}`}
-                      >
-                        <TabIcon size={12} />
-                        <span>{tab.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                  {/* Razorpay Tabs */}
+                  <div className="grid grid-cols-4 gap-1 select-none">
+                    {[
+                      { id: 'upi', label: 'UPI / GPay', icon: QrCode },
+                      { id: 'card', label: 'Card Payment', icon: CreditCard },
+                      { id: 'netbank', label: 'NetBank', icon: Landmark },
+                      { id: 'wallet', label: 'Wallet', icon: Wallet }
+                    ].map(tab => {
+                      const TabIcon = tab.icon;
+                      const isActive = razorpayMethod === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setRazorpayMethod(tab.id as any)}
+                          className={`py-2 p-1 rounded-xl text-[9px] font-bold flex flex-col items-center justify-center gap-1 transition-all border-none cursor-pointer ${isActive ? 'bg-blue-600 text-white' : 'bg-[#181B2E] text-gray-400 hover:bg-[#20253F]'}`}
+                        >
+                          <TabIcon size={12} />
+                          <span>{tab.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                <div className="p-4 bg-[#141727] rounded-xl border border-slate-800 relative z-10 min-h-[96px] flex flex-col justify-center">
-                  
-                  {/* UPI METHOD */}
-                  {razorpayMethod === 'upi' && (
-                    <div className="space-y-2.5 animate-fade-in text-[10px]">
-                      <label className="text-gray-400 uppercase tracking-wider font-extrabold block">UPI Virtual Payment ID</label>
-                      <input 
-                        type="text" 
-                        value={upiId}
-                        onChange={(e) => setUpiId(e.target.value)}
-                        className="w-full bg-[#1A1F35] border border-slate-700 px-3 py-2 text-xs font-bold text-slate-100 rounded-lg outline-none font-mono focus:border-blue-500"
-                      />
-                      <span className="text-[8.5px] text-slate-500 block">Sends safe, simulated validation ping back immediately.</span>
-                    </div>
-                  )}
-
-                  {/* CARD METHOD */}
-                  {razorpayMethod === 'card' && (
-                    <div className="space-y-3 animate-fade-in text-[10px]">
-                      <div className="space-y-1">
-                        <label className="text-gray-400 uppercase tracking-wider font-extrabold block">Debit / Credit Card Number</label>
+                  <div className="p-4 bg-[#141727] rounded-xl border border-slate-800 min-h-[96px] flex flex-col justify-center">
+                    
+                    {/* UPI METHOD */}
+                    {razorpayMethod === 'upi' && (
+                      <div className="space-y-2.5 animate-fade-in text-[10px]">
+                        <label className="text-gray-400 uppercase tracking-wider font-extrabold block">UPI Virtual Payment ID</label>
                         <input 
                           type="text" 
-                          value={cardNumber}
-                          onChange={(e) => setCardNumber(e.target.value)}
+                          value={upiId}
+                          onChange={(e) => setUpiId(e.target.value)}
                           className="w-full bg-[#1A1F35] border border-slate-700 px-3 py-2 text-xs font-bold text-slate-100 rounded-lg outline-none font-mono focus:border-blue-500"
                         />
+                        <span className="text-[8.5px] text-slate-500 block">Sends safe, simulated validation ping back immediately.</span>
                       </div>
-                      <div className="grid grid-cols-2 gap-3">
+                    )}
+
+                    {/* CARD METHOD */}
+                    {razorpayMethod === 'card' && (
+                      <div className="space-y-3 animate-fade-in text-[10px]">
                         <div className="space-y-1">
-                          <label className="text-gray-400 uppercase tracking-wider font-extrabold block">Expiry Date</label>
+                          <label className="text-gray-400 uppercase tracking-wider font-extrabold block">Debit / Credit Card Number</label>
                           <input 
                             type="text" 
-                            value={cardExpiry}
-                            onChange={(e) => setCardExpiry(e.target.value)}
-                            className="w-full bg-[#1A1F35] border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-100 rounded-lg outline-none font-mono focus:border-blue-500"
+                            value={cardNumber}
+                            onChange={(e) => setCardNumber(e.target.value)}
+                            className="w-full bg-[#1A1F35] border border-slate-700 px-3 py-2 text-xs font-bold text-slate-100 rounded-lg outline-none font-mono focus:border-blue-500"
                           />
                         </div>
-                        <div className="space-y-1">
-                          <label className="text-gray-400 uppercase tracking-wider font-extrabold block">CVV</label>
-                          <input 
-                            type="password" 
-                            value={cardCvv}
-                            onChange={(e) => setCardCvv(e.target.value)}
-                            className="w-full bg-[#1A1F35] border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-100 rounded-lg outline-none font-mono focus:border-blue-500"
-                          />
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-1">
+                            <label className="text-gray-400 uppercase tracking-wider font-extrabold block">Expiry Date</label>
+                            <input 
+                              type="text" 
+                              value={cardExpiry}
+                              onChange={(e) => setCardExpiry(e.target.value)}
+                              className="w-full bg-[#1A1F35] border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-100 rounded-lg outline-none font-mono focus:border-blue-500"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <label className="text-gray-400 uppercase tracking-wider font-extrabold block">CVV</label>
+                            <input 
+                              type="password" 
+                              value={cardCvv}
+                              onChange={(e) => setCardCvv(e.target.value)}
+                              className="w-full bg-[#1A1F35] border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-100 rounded-lg outline-none font-mono focus:border-blue-500"
+                            />
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  {/* NET BANKING */}
-                  {razorpayMethod === 'netbank' && (
-                    <div className="space-y-2 animate-fade-in text-[10px]">
-                      <label className="text-gray-400 uppercase tracking-wider font-extrabold block">Select Relational Bank</label>
-                      <select className="w-full bg-[#1A1F35] border border-slate-700 px-3 py-2 text-xs font-bold text-slate-100 rounded-lg focus:ring-0 focus:outline-none cursor-pointer">
-                        <option>State Bank of India (SBI)</option>
-                        <option>HDFC Bank</option>
-                        <option>ICICI Institution</option>
-                        <option>Axis Bank Limited</option>
-                      </select>
-                    </div>
-                  )}
+                    {/* NET BANKING */}
+                    {razorpayMethod === 'netbank' && (
+                      <div className="space-y-2 animate-fade-in text-[10px]">
+                        <label className="text-gray-400 uppercase tracking-wider font-extrabold block">Select Relational Bank</label>
+                        <select className="w-full bg-[#1A1F35] border border-slate-700 px-3 py-2 text-xs font-bold text-slate-100 rounded-lg focus:ring-0 focus:outline-none cursor-pointer">
+                          <option>State Bank of India (SBI)</option>
+                          <option>HDFC Bank</option>
+                          <option>ICICI Institution</option>
+                          <option>Axis Bank Limited</option>
+                        </select>
+                      </div>
+                    )}
 
-                  {/* WALLETS */}
-                  {razorpayMethod === 'wallet' && (
-                    <div className="space-y-2 animate-fade-in text-[11px] text-gray-300">
-                      <p>Securer sandbox triggers for Paytm, PhonePe and AmazonPay wallets.</p>
-                      <span className="text-[9px] text-slate-500 block">Deducts simulated funds securely immediately upon verification.</span>
-                    </div>
-                  )}
+                    {/* WALLETS */}
+                    {razorpayMethod === 'wallet' && (
+                      <div className="space-y-2 animate-fade-in text-[11px] text-gray-300">
+                        <p>Securer sandbox triggers for Paytm, PhonePe and AmazonPay wallets.</p>
+                        <span className="text-[9px] text-slate-500 block">Deducts simulated funds securely immediately upon verification.</span>
+                      </div>
+                    )}
 
+                  </div>
                 </div>
 
                 <button 
                   onClick={handleRazorpayPayment}
                   disabled={isPaying}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs py-3.5 rounded-xl shadow-xl flex items-center justify-center gap-1.5 cursor-pointer relative z-10 border-none uppercase tracking-wider select-none disabled:opacity-50"
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs py-3.5 rounded-xl shadow-xl flex items-center justify-center gap-1.5 cursor-pointer border-none uppercase tracking-wider select-none disabled:opacity-50 shrink-0"
                 >
                   {isPaying ? (
                     <div className="flex items-center gap-2">
@@ -2235,11 +2425,11 @@ export function StorePage() {
                     <span>CONFIRM SANDBOX PAYMENT</span>
                   )}
                 </button>
-              </>
+              </div>
             )}
 
             {/* Disclaimer */}
-            <div className="text-[8.5px] text-center text-gray-500 pt-1.5 border-t border-slate-900 leading-normal">
+            <div className="text-[8.5px] text-center text-gray-500 pt-3 mt-3 border-t border-slate-800 leading-normal shrink-0 relative z-10">
               This is a secure simulated e-commerce billing terminal. Under the NHM partnership, biometric assets are encrypted locally. No real currency is charged.
             </div>
 
