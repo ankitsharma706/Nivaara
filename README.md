@@ -20,6 +20,14 @@ All major SaaS integrations are written as **lazy-initialized modules** (`src/li
 
 ---
 
+## Recent Updates
+
+- **Aesthetic Enhancements**: Improved dark mode support, updating typography and systemic text colors (e.g. customized Nivarra Rose and slate shades) for increased readability in the Store & Wellness views.
+- **Branding Integration**: Migrated the core Nivarra logo as the universal application favicon for seamless browser integration.
+- **Git Hygiene**: Refined and modernized `.gitignore` configurations aligned with best-practice Vite/Node.js structures.
+
+---
+
 ## Repository File Structure
 
 ```bash

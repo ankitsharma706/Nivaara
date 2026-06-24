@@ -15,6 +15,9 @@ import {
   CalendarCheck, UserCheck, Stethoscope, Sparkle, ArrowLeft, X
 } from 'lucide-react';
 import { SpecialistProfile, SessionBooking } from '../types';
+import { Search } from 'lucide-react';
+import { TRENDING_TOPICS } from '../components/community/mockData';
+import { CommunityPlatform } from '../components/community/CommunityPlatform';
 
 interface ExtendedSpecialist extends SpecialistProfile {
   qualifications: string;
@@ -40,8 +43,13 @@ export default function CommunityPage() {
   const [newPostContent, setNewPostContent] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Cooling Oasis');
 
+
   // Bookings state
   const [bookings, setBookings] = useState<SessionBooking[]>(() => dbStore.getBookings());
+  
+  // Community Platform State
+  const [isCreateFormOpen, setIsCreateFormOpen] = useState(false);
+
 
   // Booking Flow States
   const [selectedSpec, setSelectedSpec] = useState<ExtendedSpecialist | null>(null);
@@ -256,7 +264,7 @@ export default function CommunityPage() {
       
       {/* PAGE HEADER */}
       <div 
-        className="bg-nivarra-surface dark:bg-[#231F2E] border border-nivarra-border/50 dark:border-white/5 rounded-[20px] shadow-card dark:shadow-[0_2px_16px_rgba(0,0,0,0.2)] p-6 md:p-8 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 relative overflow-hidden transition-all duration-300"
+        className="bg-nivarra-surface dark:bg-[#231F2E] border border-nivarra-border/50 dark:border-white/5 rounded-[20px] shadow-card dark:shadow-[0_2px_16px_rgba(0,0,0,0.2)] p-6 md:p-8 flex flex-col relative overflow-hidden transition-all duration-300"
         style={{
           background: darkMode
             ? 'linear-gradient(to right, rgba(196, 120, 158, 0.10) 0%, rgba(196, 120, 158, 0) 100%)'
@@ -266,218 +274,135 @@ export default function CommunityPage() {
         {/* Concentric premium circular designs */}
         <div className="absolute -top-12 -right-12 w-48 h-48 bg-[#C4789E]/5 rounded-full pointer-events-none border border-[#C4789E]/10" />
         <div className="absolute -top-6 -right-6 w-32 h-32 bg-[#C4789E]/3 rounded-full pointer-events-none border border-[#C4789E]/5" />
+        <div className="absolute bottom-0 left-0 -ml-10 -mb-10 w-48 h-48 rounded-full bg-[#e8f4fc]/40 dark:bg-[#5BAF97]/5 blur-3xl pointer-events-none" />
         
-        <div className="space-y-3.5 max-w-2xl text-left relative z-10">
-          <span className="inline-block select-none px-3 py-1 text-[#C4789E] font-semibold text-[11px] uppercase tracking-[0.06em] rounded-full border border-[#C4789E]/20 bg-[#C4789E]/10 dark:bg-[#C4789E]/15 dark:border-[#C4789E]/25">
-            SISTERHOOD &amp; SPECIALISTS
-          </span>
-          <h1 className="font-sans font-bold text-3xl md:text-[32px] tracking-tight leading-tight select-text text-[var(--text-primary)]" style={{ color: 'var(--text-primary)' }}>
-            Community &amp; Support
-          </h1>
-          <p className="font-sans font-normal text-sm text-[#6B6578] dark:text-[#A09AAD] leading-relaxed select-text font-normal">
-            Take part in helpful anonymous discussions in our circles, or book safe remote sessions with verified coaches and specialists.
-          </p>
-        </div>
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 relative z-10 w-full mb-6">
+          <div className="space-y-3.5 max-w-2xl text-left">
+            <span className="inline-block select-none px-3 py-1 text-[#C4789E] font-semibold text-[11px] uppercase tracking-[0.06em] rounded-full border border-[#C4789E]/20 bg-[#C4789E]/10 dark:bg-[#C4789E]/15 dark:border-[#C4789E]/25">
+              SISTERHOOD & SPECIALISTS
+            </span>
+            <h1 className="font-sans font-bold text-3xl md:text-[32px] tracking-tight leading-tight select-text text-[var(--text-primary)]" style={{ color: 'var(--text-primary)' }}>
+              Community & Support
+            </h1>
+            {activeTab === 'expert' ? (
+              <p className="font-sans font-normal text-sm text-[#6B6578] dark:text-[#A09AAD] leading-relaxed select-text font-normal">
+                Take part in helpful anonymous discussions in our circles, or book safe remote sessions with verified coaches and specialists.
+              </p>
+            ) : (
+              <p className="text-sm text-nivarra-text-secondary mt-1 font-medium">
+                12,540 Sisters • <span className="text-emerald-600 dark:text-emerald-400">328 Active Today</span> • 145 New Discussions
+              </p>
+            )}
+          </div>
 
-        {/* Dynamic Tab Switchers */}
-        <div className="w-full lg:w-auto overflow-x-auto scrollbar-none shrink-0" style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
-          <div 
-            className="inline-flex items-center"
-            style={{
-              background: darkMode ? '#231F2E' : '#F4F2FB',
-              border: darkMode ? '1px solid #24222E' : '1px solid #EAE7F0',
-              borderRadius: '9999px',
-              padding: '4px',
-              gap: '2px',
-              whiteSpace: 'nowrap'
-            }}
-          >
-            {[
-              { id: 'circles', label: 'Sister Circles Forum', icon: Users },
-              { id: 'expert', label: 'Expert Support', icon: Stethoscope }
-            ].map(tb => {
-              const isActive = activeTab === tb.id;
-              const IconComponent = tb.icon;
-              return (
-                <button
-                  id={`community-tab-${tb.id}`}
-                  key={tb.id}
-                  onClick={() => {
-                    setActiveTab(tb.id as any);
-                    if (tb.id === 'circles') {
-                      setSearchParams({});
-                    } else {
-                      setSearchParams({ tab: 'expert' });
-                    }
-                  }}
-                  className="relative flex items-center justify-center gap-1.5 cursor-pointer border-none select-none"
-                  style={{
-                    padding: '8px 20px',
-                    borderRadius: '9999px',
-                    fontSize: '14px',
-                    fontWeight: isActive ? 600 : 400,
-                    color: isActive 
-                      ? '#FFFFFF' 
-                      : (darkMode ? '#A09AAD' : '#6B6578'),
-                    transition: 'all 200ms ease',
-                    background: 'transparent',
-                    outline: 'none'
-                  }}
-                >
-                  {isActive && (
-                    <motion.div
-                      layoutId="community-tab-indicator"
-                      className="absolute inset-0"
-                      style={{
-                        background: '#5BAF97',
-                        borderRadius: '9999px',
-                        zIndex: 0
-                      }}
-                      transition={{
-                        type: 'spring',
-                        stiffness: 400,
-                        damping: 35
-                      }}
-                    />
-                  )}
-                  <IconComponent size={14} className="relative z-10" />
-                  <span className="relative z-10">{tb.label}</span>
-                </button>
-              );
-            })}
+          {/* Dynamic Tab Switchers */}
+          <div className="w-full lg:w-auto overflow-x-auto scrollbar-none shrink-0" style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
+            <div 
+              className="inline-flex items-center"
+              style={{
+                background: darkMode ? '#231F2E' : '#F4F2FB',
+                border: darkMode ? '1px solid #24222E' : '1px solid #EAE7F0',
+                borderRadius: '9999px',
+                padding: '4px',
+                gap: '2px',
+                whiteSpace: 'nowrap'
+              }}
+            >
+              {[
+                { id: 'circles', label: 'Sister Circles Forum', icon: Users },
+                { id: 'expert', label: 'Expert Support', icon: Stethoscope }
+              ].map(tb => {
+                const isActive = activeTab === tb.id;
+                const IconComponent = tb.icon;
+                return (
+                  <button
+                    id={`community-tab-${tb.id}`}
+                    key={tb.id}
+                    onClick={() => {
+                      setActiveTab(tb.id as any);
+                      if (tb.id === 'circles') {
+                        setSearchParams({});
+                      } else {
+                        setSearchParams({ tab: 'expert' });
+                      }
+                    }}
+                    className="relative flex items-center justify-center gap-1.5 cursor-pointer border-none select-none"
+                    style={{
+                      padding: '8px 20px',
+                      borderRadius: '9999px',
+                      fontSize: '14px',
+                      fontWeight: isActive ? 600 : 400,
+                      color: isActive 
+                        ? '#FFFFFF' 
+                        : (darkMode ? '#A09AAD' : '#6B6578'),
+                      transition: 'all 200ms ease',
+                      background: 'transparent',
+                      outline: 'none'
+                    }}
+                  >
+                    {isActive && (
+                      <motion.div
+                        layoutId="community-tab-indicator"
+                        className="absolute inset-0"
+                        style={{
+                          background: '#5BAF97',
+                          borderRadius: '9999px',
+                          zIndex: 0
+                        }}
+                        transition={{
+                          type: 'spring',
+                          stiffness: 400,
+                          damping: 35
+                        }}
+                      />
+                    )}
+                    <IconComponent size={14} className="relative z-10" />
+                    <span className="relative z-10">{tb.label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
+
+        {/* Extended Forums Search & Actions */}
+        {activeTab === 'circles' && (
+          <div className="flex flex-col md:flex-row gap-6 justify-between items-start md:items-center relative z-10 border-t border-nivarra-border/30 pt-6 mt-2">
+            <div className="flex-1 space-y-4 w-full">
+              <div className="relative max-w-md w-full">
+                <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  placeholder="Search discussions, symptoms, or remedies..."
+                  className="w-full bg-slate-50 dark:bg-[#231F2E] border border-nivarra-border focus:border-nivarra-rose focus:ring-1 focus:ring-nivarra-rose outline-none rounded-full py-3 pl-11 pr-4 text-sm text-nivarra-text-primary shadow-sm transition-all"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-2">
+                <span className="text-xs font-bold text-nivarra-text-muted uppercase tracking-wider mr-2">Trending:</span>
+                {TRENDING_TOPICS.slice(0, 4).map((topic) => (
+                  <span key={topic.id} className="text-xs px-3 py-1.5 rounded-full bg-[#fce8f0]/50 dark:bg-[#c4789e]/10 text-nivarra-rose font-semibold cursor-pointer hover:bg-[#fce8f0] dark:hover:bg-[#c4789e]/20 transition-colors">
+                    #{topic.title.split(' ')[0]}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="shrink-0 w-full md:w-auto self-center">
+              <button 
+                onClick={() => setIsCreateFormOpen(prev => !prev)}
+                className="w-full md:w-auto bg-nivarra-rose hover:opacity-95 text-white font-extrabold text-sm py-3 px-8 rounded-full shadow-card hover:shadow-lg transition-all border-none cursor-pointer flex items-center justify-center gap-2"
+              >
+                Join Sisterhood
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* RENDER FORUM SCREEN */}
+{/* RENDER FORUM SCREEN */}
       {activeTab === 'circles' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          
-          {/* Post Submission & Discussion Feed (8 columns) */}
-          <div className="lg:col-span-8 space-y-6">
-            
-            <div className="bg-nivarra-surface rounded-2xl border border-nivarra-border/50 shadow-card p-6 space-y-4">
-              <div className="flex items-center gap-2 text-nivarra-rose">
-                <Sparkle size={16} className="fill-nivarra-rose" />
-                <h2 className="text-md font-bold">Share Your Menopause Guide or Question</h2>
-              </div>
-              <form onSubmit={handleCreatePost} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-[10px] font-semibold text-nivarra-text-muted uppercase block mb-1">Pick a Sister Circle</label>
-                    <select 
-                      value={selectedCategory}
-                      onChange={(e) => setSelectedCategory(e.target.value)}
-                      className="w-full bg-nivarra-base border border-nivarra-border px-3 py-2.5 rounded-xl text-xs font-semibold text-nivarra-text-primary outline-none focus:border-nivarra-rose cursor-pointer"
-                    >
-                      <option value="Cooling Oasis">Cooling Oasis (Temperature Comfort)</option>
-                      <option value="Somatic &amp; Joints">Somatic &amp; Joints (Joint Restorations)</option>
-                      <option value="Mental Balance">Mental Balance (Focus &amp; Mood)</option>
-                    </select>
-                  </div>
-                  <div className="flex flex-col justify-end">
-                    <span className="text-[9px] uppercase font-bold text-nivarra-text-muted select-none">Secure Privacy Badge</span>
-                    <span className="text-xs bg-[#5BAF97]/10 text-nivarra-teal px-3 py-2 rounded-xl inline-block mt-0.5 font-bold text-center">
-                      ✓ Posted Anonymously to Sisterhood
-                    </span>
-                  </div>
-                </div>
-
-                <textarea 
-                  value={newPostContent}
-                  onChange={(e) => setNewPostContent(e.target.value)}
-                  placeholder="Share comforting tips, cooling cardamom recipes, or post a supportive question for other sisters..."
-                  rows={3}
-                  className="w-full bg-nivarra-base border border-nivarra-border rounded-xl p-3 text-xs font-normal text-nivarra-text-primary focus:border-nivarra-rose outline-none resize-none leading-relaxed"
-                  required
-                />
-
-                <div className="flex justify-end">
-                  <button 
-                    type="submit"
-                    className="bg-[#5BAF97] hover:opacity-95 text-white font-bold text-xs px-6 py-2.5 rounded-full cursor-pointer transition-all border-none flex items-center gap-1.5"
-                  >
-                    <Send size={12} />
-                    <span>Post Anonymously</span>
-                  </button>
-                </div>
-              </form>
-            </div>
-
-            {/* Discussions Stream */}
-            <div className="space-y-4">
-              {posts.map(post => (
-                <div key={post.id} className="bg-nivarra-surface rounded-2xl border border-nivarra-border/50 shadow-card p-5 space-y-4 hover:border-[#5BAF97]/20 transition-all">
-                  
-                  <div className="flex justify-between items-center bg-nivarra-base p-2.5 rounded-xl border border-nivarra-border">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-[#5BAF97]/15 flex items-center justify-center shrink-0 text-nivarra-teal">
-                        <Users size={14} />
-                      </div>
-                      <div>
-                        <span className="text-xs font-bold text-nivarra-text-primary block">{post.user_display_name || 'Anonymous Sister'}</span>
-                        <span className="text-[9px] uppercase font-bold text-nivarra-text-muted">{post.user_menopause_stage || 'Active Menopause'}</span>
-                      </div>
-                    </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-nivarra-teal bg-[#5BAF97]/10 px-2.5 py-1 rounded-md">
-                      {post.circle_id === 'cooling_oasis' ? 'Cooling Oasis' : 'Somatic Care'}
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-nivarra-text-secondary leading-relaxed font-normal whitespace-pre-wrap">
-                    {post.content}
-                  </p>
-
-                  <div className="flex gap-4 items-center border-t border-nivarra-border/20 pt-3 text-xs font-semibold">
-                    <button 
-                      onClick={() => handleLikePost(post.id)}
-                      className="flex items-center gap-1.5 text-nivarra-text-secondary hover:text-nivarra-rose transition-colors cursor-pointer border-none bg-transparent font-bold"
-                    >
-                      <Heart size={14} className="text-nivarra-rose shrink-0 fill-nivarra-rose" />
-                      <span>{post.reactions?.Heart || 0} Support</span>
-                    </button>
-                    <span className="text-nivarra-text-muted flex items-center gap-1 font-normal text-[11px] ml-auto">
-                      <Clock size={12} />
-                      <span>Posted Recently</span>
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Secure Community Sidebar Info (4 columns) */}
-          <div className="lg:col-span-4 space-y-6">
-            <div className="bg-nivarra-surface rounded-2xl border border-nivarra-border/50 shadow-card p-6 space-y-4">
-              <span className="text-[10px] font-bold tracking-widest text-[#5BAF97] uppercase block">GUIDE MANUAL</span>
-              <h3 className="text-lg text-nivarra-text-primary font-bold">Our Safety Guarantee</h3>
-              <p className="text-xs text-nivarra-text-secondary leading-relaxed font-normal">
-                Your personal journey and privacy always come first. All circle threads protect sensitive identities.
-              </p>
-              
-              <div className="space-y-3 pt-2 text-xs text-nivarra-text-secondary font-normal">
-                <div className="flex gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-nivarra-teal mt-1.5 shrink-0" />
-                  <span><strong>Total Privacy:</strong> Personal user profiles are fully masked in public circles.</span>
-                </div>
-                <div className="flex gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-nivarra-teal mt-1.5 shrink-0" />
-                  <span><strong>Supportive Care:</strong> Share recipes, tips, and exercises with zero judgment.</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-[#5BAF97]/10 border border-[#5BAF97]/25 rounded-2xl p-5 space-y-2">
-              <h4 className="text-xs font-bold text-nivarra-teal uppercase tracking-wide flex items-center gap-1.5">
-                <ShieldAlert size={14} />
-                Need Personalized Help?
-              </h4>
-              <p className="text-xs text-nivarra-text-secondary leading-relaxed font-normal">
-                You can easily consult a certified gynecologist or lifestyle coach. Click options on the top right to start a secure remote session today.
-              </p>
-            </div>
-          </div>
-        </div>
+        <CommunityPlatform isCreateFormOpen={isCreateFormOpen} />
       )}
 
       {/* RENDER EXPERT SUPPORT SCREEN */}

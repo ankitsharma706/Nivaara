@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import { 
-  HashRouter as Router, 
+  BrowserRouter as Router, 
   Routes, 
   Route, 
   Navigate, 
@@ -19,6 +19,8 @@ import { WellnessPage } from './app/WellnessPage';
 import { MindspacePage } from './app/MindspacePage';
 import { CommunityPage } from './app/CommunityPage';
 import { StorePage } from './app/StorePage';
+import { CartPage } from './app/CartPage';
+import { CartProvider } from './lib/CartContext';
 import { KitchenPage } from './app/KitchenPage';
 import { EducationPage } from './app/EducationPage';
 import { PlusPage } from './app/PlusPage';
@@ -90,6 +92,7 @@ function AppContent() {
         <Route path="/mindspace" element={<MindspacePage />} />
         <Route path="/community" element={<CommunityPage />} />
         <Route path="/store" element={<StorePage />} />
+        <Route path="/cart" element={<CartPage />} />
         <Route path="/kitchen" element={<KitchenPage />} />
         <Route path="/education" element={<EducationPage />} />
         <Route path="/plus" element={<PlusPage />} />
@@ -106,9 +109,11 @@ function AppContent() {
 export default function App() {
   return (
     <ThemeLanguageProvider>
-      <Router>
-        <AppContent />
-      </Router>
+      <CartProvider>
+        <Router>
+          <AppContent />
+        </Router>
+      </CartProvider>
     </ThemeLanguageProvider>
   );
 }

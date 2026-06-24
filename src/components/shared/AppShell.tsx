@@ -501,7 +501,25 @@ export default function AppShell({ onLogout }: AppShellProps) {
               )}
             </div>
 
-            {/* Item 3: Preferences / Settings Gear */}
+                        {/* Global Cart Button */}
+            <button 
+              type="button"
+              id="header-global-cart"
+              onClick={() => navigate('/cart')}
+              className="flex items-center justify-center text-nivarra-text-secondary hover:text-nivarra-text-primary rounded-full transition-all cursor-pointer border-none bg-transparent shrink-0 relative"
+              style={{ 
+                width: '40px', 
+                height: '40px', 
+                padding: 0,
+                marginTop: 0,
+                transform: 'none'
+              }}
+              title="Your Cart"
+            >
+              <ShoppingBag size={20} />
+            </button>
+
+{/* Item 3: Preferences / Settings Gear */}
             <button 
               type="button"
               id="header-settings-gear"

@@ -85,7 +85,6 @@ app.post('/api/companion', async (req, res) => {
 
   // Fallback if no Gemini API Key is loaded
   if (!ai) {
-    console.warn('GEMINI_API_KEY is not defined. Using mock companion response.');
     const lastUserMsg = messages[messages.length - 1]?.content || 'Hello';
     return res.json({
       text: `[Nivarra AI Companion Sandbox] I hear you talking about "${lastUserMsg}". Please know that local key inputs are in demo state. Let us try organic Shatavari infusion or cooling rhythmic breathing to soothe the Pitta today first. Please check secrets panel to load a valid API key.`
